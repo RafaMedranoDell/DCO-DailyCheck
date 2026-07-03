@@ -192,7 +192,7 @@ def process_filesys_status(data, system, instance, dcocfg):
 
     df = pd.DataFrame([{
         "Filesystem Status": status,
-        "Filesystem Uptime": uptime_str,
+        "Last Filesystem Restart": uptime_str,
         "Last Cleaning Success": last_cleaning
     }])
 
@@ -247,7 +247,7 @@ def proccess_info(dcocfg):
                 ['System Status', ''],
                 ['System Alerts', system_status],
                 ['Filesystem Status', filesys_status],
-                ['Filesystem Uptime', filesys_uptime],
+                ['Last Filesystem Restart', filesys_uptime],
                 ['Last Cleaning Success', last_cleaning]
             ], columns=summary_columns)],
             ignore_index=True)

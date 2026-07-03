@@ -66,10 +66,10 @@ def create_DC(dcocfg, dcorpt):
         summaryDfsty = DCOreport.format_by_rowid(
             summaryDfsty,
             [
-                ("System & Storage Alerts", colorAlertsBySeverityVal),
                 ("Security Alerts", colorAlertsBySeverityVal),
-                ("System Jobs", colorAlertsBySeverityVal),
+                ("System & Storage Alerts", colorAlertsBySeverityVal),
                 ("Protection Jobs", colorAlertsBySeverityVal),
+                ("System Jobs", colorAlertsBySeverityVal),
                 ("Recovery Jobs", colorAlertsBySeverityVal),
                 ("Protection Jobs running for more than 24hrs", colorAlertsBySeverityVal),
                 ("CyberSense license / usage (%)", colorByCScapacity),
