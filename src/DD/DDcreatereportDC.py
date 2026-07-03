@@ -103,7 +103,7 @@ def create_DC(dcocfg, dcorpt):
             [
                 ("System Alerts", colorByAlertStatus),
                 ("Filesystem Status", colorByFilesystemStatus),
-                ("Filesystem Uptime", colorByUptime),
+                ("Last Filesystem Restart", colorByUptime),
                 ("Active Tier Used (%)", colorByPercent),
                 ("Cloud Tier Used (%)", colorByPercent),
                 ("Combined Used (%)", colorByPercent)

@@ -28,7 +28,7 @@ def create_DC(dcocfg, dcorpt):
 
             summary_df = DCOreport.table_base_styler(df)
             summary_df = DCOreport.format_by_rowid(summary_df, [
-                ("Host Health",        color_status),
+                ("ESXi Status",        color_status),
                 ("Datastore Capacity", color_status),
                 ("Active Alerts",      color_status),
             ])

@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.16.3"
+__version__ = "1.16.4"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -52,6 +52,10 @@ CHANGELOG = [
     ("",       "DD",      "Optimized module by removing dead code and unused API calls for alerts and services"),
     ("1.16.2", "PPCR",    "Removed non-existent columns from Alert Detail and filtered Ready tasks from Protection Jobs"),
     ("1.16.3", "PPCR",    "Added storage alerts to System & Storage Alerts table in DC report"),
+    ("1.16.4", "REPORTS",  "Updated DD field name from Filesystem Uptime to Last Filesystem Restart"),
+    ("",       "REPORTS",  "Updated ESX field name from Host Health to ESXi Status"),
+    ("",       "REPORTS",  "Reordered PPCR DC alert fields: Security Alerts before System & Storage Alerts"),
+    ("",       "REPORTS",  "Reordered PPCR DC job fields: Protection Jobs before System Jobs"),
 ]
 
 # Get the logger for this module

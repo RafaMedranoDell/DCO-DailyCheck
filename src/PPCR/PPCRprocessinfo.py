@@ -300,11 +300,11 @@ def proccess_info(dcocfg):
         # Generate a CSV with the instance summary
         instance_summary =[
             ["System Status", ""],
-            ["System & Storage Alerts", system_storage_alerts_status],
             ["Security Alerts", security_alerts_status],
+            ["System & Storage Alerts", system_storage_alerts_status],
             ["Jobs Status", ""],
-            ["System Jobs", system_jobs_status],
             ["Protection Jobs", protection_jobs_status],
+            ["System Jobs", system_jobs_status],
             ["Recovery Jobs", recovery_jobs_status],
             ["Protection Jobs running for more than 24hrs", long_running_status],
             ["License Status", ""],

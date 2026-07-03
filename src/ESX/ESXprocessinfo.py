@@ -103,7 +103,7 @@ def process_esx_instance(dcocfg, instance):
 
     # --- E. Final Summary CSV ---
     summary_data = [
-        ["Host Health",        host_status],
+        ["ESXi Status",        host_status],
         ["Datastore Capacity", ds_status],
         ["Active Alerts",      alerts_status],
         ["VMs Powered Off",    off_vms_count],
