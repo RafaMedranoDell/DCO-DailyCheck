@@ -40,8 +40,8 @@ def process_event_history(data, system, instance, dcocfg):
         'description':'Description'
     }
     event_list = pd.DataFrame(data)
-    event_list = event_list[event_list['state']=='raised']
-    event_list = event_list[event_list['severity'].isin(['critical', 'warning'])]
+    event_list = event_list[event_list['state'].isin(['raised', 'cleared'])]
+    event_list = event_list[event_list['severity'].isin(['critical', 'major', 'minor', 'warning', 'informational'])]
     event_list = fn.df_reformat_dates(event_list, ["timestamp"], OS10_DATETIME_FMT)
     event_list = event_list.reindex(columns=selected_columns.keys())
     event_list = event_list.rename(columns=selected_columns)
@@ -49,7 +49,7 @@ def process_event_history(data, system, instance, dcocfg):
 
     dcocfg.save_dataframe_to_csv(event_list, system, instance, "eventHistory")
     severity_counts = event_list['Severity'].value_counts().reset_index()
-    event_history_status = fn.get_most_critical(severity_counts, "Severity", ["Critical", "Warning"], "OK")
+    event_history_status = fn.get_most_critical(severity_counts, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
     return event_history_status
 
 def process_unit_state(data, system, instance, dcocfg):

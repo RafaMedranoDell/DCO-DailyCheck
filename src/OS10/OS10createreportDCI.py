@@ -43,7 +43,13 @@ colorAlertSummary = functools.partial(
 colorEventHistoryBySeverity = functools.partial(
     DCOreport.key_color_rows,
     column="Severity",
-    key_color={"Critical": DCOreport.PASTEL_RED, "Warning": DCOreport.PASTEL_YELLOW}
+    key_color={
+        "Critical": DCOreport.PASTEL_RED,
+        "Major": DCOreport.PASTEL_ORANGE,
+        "Minor": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "Informational": DCOreport.PASTEL_GREEN
+    }
 )
 
 def colorByStatus(row):
