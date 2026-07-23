@@ -58,6 +58,7 @@ CHANGELOG = [
     ("",       "REPORTS",  "Reordered PPCR DC job fields: Protection Jobs before System Jobs"),
     ("1.17.0", "OS10",     "Expanded Alert Summary to include all alarm-summary severities (Critical, Major, Minor, Warning, Informational, Acknowledged, Total)"),
     ("",       "OS10",     "Updated DC and DCI color maps to include Minor and use consistent pastel colors"),
+    ("",       "OS10",     "Removed Acknowledged and Total counts from OS10 Alert Summary"),
 ]
 
 # Get the logger for this module

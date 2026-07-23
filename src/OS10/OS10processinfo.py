@@ -15,7 +15,7 @@ OS10_DATETIME_FMT = "%a %b %d %H:%M:%S %Y"
 
 def process_alarm_summary(data, system, instance, dcocfg):
     # Alert summary
-    severity_order = ["critical", "major", "minor", "warning", "informational", "acknowledged", "total"]
+    severity_order = ["critical", "major", "minor", "warning", "informational"]
     alert_summary = pd.DataFrame(list(data.items()), columns=["Severity", "Count"])
     alert_summary["Severity"] = alert_summary["Severity"].str.replace("-count", "")
     alert_summary = alert_summary[alert_summary["Severity"].isin(severity_order)]

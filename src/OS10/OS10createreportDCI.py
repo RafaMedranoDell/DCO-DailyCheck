@@ -35,8 +35,7 @@ colorAlertSummary = functools.partial(
         "Major": DCOreport.PASTEL_ORANGE,
         "Minor": DCOreport.PASTEL_YELLOW,
         "Warning": DCOreport.PASTEL_YELLOW,
-        "Informational": DCOreport.PASTEL_GREEN,
-        "Acknowledged": DCOreport.PASTEL_GREEN
+        "Informational": DCOreport.PASTEL_GREEN
     },
     def_color=''
 )
