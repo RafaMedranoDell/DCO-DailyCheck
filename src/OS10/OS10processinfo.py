@@ -32,24 +32,25 @@ def process_alarm_summary(data, system, instance, dcocfg):
     return alert_summary_status
 
 def process_event_history(data, system, instance, dcocfg):
-    # Alert detail
+    # Event history detail
     selected_columns = {
         'severity': 'Severity',
         'state': 'Status',
         'timestamp': 'Date',
         'description':'Description'
     }
-    alert_list = pd.DataFrame(data)
-    alert_list = alert_list[alert_list['state']=='raised']
-    alert_list = alert_list[alert_list['severity'].isin(['critical', 'warning'])]
-    alert_list = fn.df_reformat_dates(alert_list, ["timestamp"], OS10_DATETIME_FMT)
-    alert_list = alert_list.reindex(columns=selected_columns.keys())
-    alert_list = alert_list.rename(columns=selected_columns)
+    event_list = pd.DataFrame(data)
+    event_list = event_list[event_list['state']=='raised']
+    event_list = event_list[event_list['severity'].isin(['critical', 'warning'])]
+    event_list = fn.df_reformat_dates(event_list, ["timestamp"], OS10_DATETIME_FMT)
+    event_list = event_list.reindex(columns=selected_columns.keys())
+    event_list = event_list.rename(columns=selected_columns)
+    event_list["Severity"] = event_list["Severity"].str.title()
 
-    dcocfg.save_dataframe_to_csv(alert_list, system, instance, "alertDetail")
-    severity_counts = alert_list['Severity'].value_counts().reset_index()
-    active_event_status = fn.get_most_critical(severity_counts, "Severity", ["Critical", "Warning"], "OK")
-    return active_event_status
+    dcocfg.save_dataframe_to_csv(event_list, system, instance, "eventHistory")
+    severity_counts = event_list['Severity'].value_counts().reset_index()
+    event_history_status = fn.get_most_critical(severity_counts, "Severity", ["Critical", "Warning"], "OK")
+    return event_history_status
 
 def process_unit_state(data, system, instance, dcocfg):
     unitsdf = pd.DataFrame(data["dell-equipment:system"]["node"]["unit"])
@@ -197,7 +198,7 @@ def proccess_info(dcocfg):
 
         # Alerts
         alert_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
-        active_event_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
+        event_history_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
 
         # Ports (pending implementation)
         ports_status = fn.process_if_not_empty(process_ports, system, instance, "ports", dcocfg)
@@ -209,7 +210,7 @@ def proccess_info(dcocfg):
             ["Temperature", thermal_sensor],
             ["Ports", ports_status],
             ["Alerts", alert_summary_status],
-            ["Events", active_event_status]
+            ["Events", event_history_status]
         ]
 
         pd.DataFrame(instance_summary, columns=["TOR", instance])

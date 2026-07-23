@@ -92,7 +92,7 @@
                 },
                 "csv": {
                     "alertSummary": "alert_summary.csv",
-                    "alertDetail": "alert_detail.csv",
+                    "eventHistory": "event_history.csv",
                     "powersuplies": "powersuplies.csv",
                     "fans": "fans.csv",
                     "thermal": "thermal.csv",

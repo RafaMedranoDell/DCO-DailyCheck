@@ -59,6 +59,8 @@ CHANGELOG = [
     ("1.17.0", "OS10",     "Expanded Alert Summary to include all alarm-summary severities (Critical, Major, Minor, Warning, Informational, Acknowledged, Total)"),
     ("",       "OS10",     "Updated DC and DCI color maps to include Minor and use consistent pastel colors"),
     ("",       "OS10",     "Removed Acknowledged and Total counts from OS10 Alert Summary"),
+    ("",       "OS10",     "Renamed Alerts By Severity to Events History and aligned CSV/data_type names"),
+    ("",       "OS10",     "Title-cased event severity and fixed Events status calculation in OS10 system summary"),
 ]
 
 # Get the logger for this module

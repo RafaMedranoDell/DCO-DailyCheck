@@ -40,10 +40,10 @@ colorAlertSummary = functools.partial(
     def_color=''
 )
 
-colorBySeverityRow = functools.partial(
+colorEventHistoryBySeverity = functools.partial(
     DCOreport.key_color_rows,
     column="Severity",
-    key_color={"critical": DCOreport.PASTEL_RED, "warning": DCOreport.PASTEL_YELLOW}
+    key_color={"Critical": DCOreport.PASTEL_RED, "Warning": DCOreport.PASTEL_YELLOW}
 )
 
 def colorByStatus(row):
@@ -94,11 +94,11 @@ def create_DCI(dcocfg, dcorpt):
             alertSummary = alertSummary.apply(colorAlertSummary, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Alert Summary", alertSummary, tableset="Summary1")
 
-        alertDetail = DCOreport.csv_to_styleddf(system, instance,  "alertDetail", dcocfg)
-        if not alertDetail.data.empty:
-            alertDetail = DCOreport.column_wordwrap(alertDetail, ["Description"])
-            alertDetail = alertDetail.apply(colorBySeverityRow, axis=1)
-            dcorpt.add_table("Network", "Switches", full_name, "Alerts By Severity", alertDetail, tableset="alertDetail")
+        eventHistory = DCOreport.csv_to_styleddf(system, instance,  "eventHistory", dcocfg)
+        if not eventHistory.data.empty:
+            eventHistory = DCOreport.column_wordwrap(eventHistory, ["Description"])
+            eventHistory = eventHistory.apply(colorEventHistoryBySeverity, axis=1)
+            dcorpt.add_table("Network", "Switches", full_name, "Events History", eventHistory, tableset="eventHistory")
 
 if __name__ == "__main__":
     # Load configuration and create a report
