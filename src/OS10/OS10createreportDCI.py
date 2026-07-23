@@ -22,8 +22,23 @@ colorBySeverityVal = functools.partial(
     key_color={
         "Critical": DCOreport.PASTEL_RED,
         "Major": DCOreport.PASTEL_ORANGE,
-        "Warning": DCOreport.YELLOW,
-        "OK": DCOreport.GREEN}
+        "Minor": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "OK": DCOreport.PASTEL_GREEN}
+)
+
+colorAlertSummary = functools.partial(
+    DCOreport.key_color_rows,
+    column="Severity",
+    key_color={
+        "Critical": DCOreport.PASTEL_RED,
+        "Major": DCOreport.PASTEL_ORANGE,
+        "Minor": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "Informational": DCOreport.PASTEL_GREEN,
+        "Acknowledged": DCOreport.PASTEL_GREEN
+    },
+    def_color=''
 )
 
 colorBySeverityRow = functools.partial(
@@ -77,12 +92,7 @@ def create_DCI(dcocfg, dcorpt):
 
         alertSummary = DCOreport.csv_to_styleddf(system, instance,  "alertSummary", dcocfg)
         if not alertSummary.data.empty:
-            alertSummary = DCOreport.format_by_rowid(
-                alertSummary,
-                [("Critical", colorRedNonZero),
-                ("Major", colorRedNonZero),
-                ("Warning", colorYellowNonZero)]
-            )
+            alertSummary = alertSummary.apply(colorAlertSummary, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Alert Summary", alertSummary, tableset="Summary1")
 
         alertDetail = DCOreport.csv_to_styleddf(system, instance,  "alertDetail", dcocfg)

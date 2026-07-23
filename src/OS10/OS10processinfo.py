@@ -15,16 +15,20 @@ OS10_DATETIME_FMT = "%a %b %d %H:%M:%S %Y"
 
 def process_alarm_summary(data, system, instance, dcocfg):
     # Alert summary
+    severity_order = ["critical", "major", "minor", "warning", "informational", "acknowledged", "total"]
     alert_summary = pd.DataFrame(list(data.items()), columns=["Severity", "Count"])
-    alert_summary = alert_summary[alert_summary["Severity"].isin(["critical-count", "major-count", "warning-count"])]
     alert_summary["Severity"] = alert_summary["Severity"].str.replace("-count", "")
+    alert_summary = alert_summary[alert_summary["Severity"].isin(severity_order)]
     alert_summary["Severity"] = alert_summary["Severity"].str.title()
-    alert_summary["Count"] = alert_summary["Count"].astype(int)
+    severity_order_titled = [s.title() for s in severity_order]
+    alert_summary["Severity"] = pd.Categorical(alert_summary["Severity"], categories=severity_order_titled, ordered=True)
+    alert_summary["Count"] = pd.to_numeric(alert_summary["Count"], errors="coerce").fillna(0).astype(int)
+    alert_summary = alert_summary.sort_values("Severity")
 
     dcocfg.save_dataframe_to_csv(alert_summary, system, instance, "alertSummary")
 
     alert_summary = alert_summary[alert_summary["Count"] > 0]
-    alert_summary_status = fn.get_most_critical(alert_summary, "Severity", ["Critical", "Major", "Warning"], "OK")
+    alert_summary_status = fn.get_most_critical(alert_summary, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
     return alert_summary_status
 
 def process_event_history(data, system, instance, dcocfg):

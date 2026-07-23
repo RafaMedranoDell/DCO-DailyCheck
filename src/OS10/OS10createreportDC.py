@@ -9,8 +9,9 @@ color_alertsBySeverityVal = functools.partial(
     key_color={
         "Critical": DCOreport.PASTEL_RED,
         "Major": DCOreport.PASTEL_ORANGE,
-        "Warning": DCOreport.YELLOW,
-        "OK": DCOreport.GREEN})
+        "Minor": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "OK": DCOreport.PASTEL_GREEN})
 
 def create_DC(dcocfg, dcorpt):
     system = "OS10"

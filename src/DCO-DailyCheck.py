@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.16.4"
+__version__ = "1.17.0"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -56,6 +56,8 @@ CHANGELOG = [
     ("",       "REPORTS",  "Updated ESX field name from Host Health to ESXi Status"),
     ("",       "REPORTS",  "Reordered PPCR DC alert fields: Security Alerts before System & Storage Alerts"),
     ("",       "REPORTS",  "Reordered PPCR DC job fields: Protection Jobs before System Jobs"),
+    ("1.17.0", "OS10",     "Expanded Alert Summary to include all alarm-summary severities (Critical, Major, Minor, Warning, Informational, Acknowledged, Total)"),
+    ("",       "OS10",     "Updated DC and DCI color maps to include Minor and use consistent pastel colors"),
 ]
 
 # Get the logger for this module
