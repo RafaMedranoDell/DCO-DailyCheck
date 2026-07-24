@@ -64,6 +64,7 @@ CHANGELOG = [
     ("",       "OS10",     "Extended Events History to include major, minor and informational severities with consistent coloring"),
     ("",       "OS10",     "Include cleared events in OS10 Events History and exclude stateless events"),
     ("",       "OS10",     "Added Active Alarms table to OS10 DCI report using active-alarms endpoint"),
+    ("",       "OS10",     "Show Power Supplies DCI table only when a PSU is not up"),
 ]
 
 # Get the logger for this module
