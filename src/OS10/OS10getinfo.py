@@ -142,6 +142,7 @@ def getinfo(dcocfg, **kwargs):
         data = os10instance.alerts()
         dcocfg.save_json(data.get("alarm-summary", []), system, instance, "alarm-summary")
         dcocfg.save_json(data.get("event-history", []), system, instance, "event-history")
+        dcocfg.save_json(data.get("active-alarms", []), system, instance, "active-alarms")
 
         # Fetch hardware status
         logger.info(f"{system}/{instance}: Fetching equipment/environment")

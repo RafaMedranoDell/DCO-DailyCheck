@@ -52,6 +52,18 @@ colorEventHistoryBySeverity = functools.partial(
     }
 )
 
+colorActiveAlarmsBySeverity = functools.partial(
+    DCOreport.key_color_rows,
+    column="Severity",
+    key_color={
+        "Critical": DCOreport.PASTEL_RED,
+        "Major": DCOreport.PASTEL_ORANGE,
+        "Minor": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "Informational": DCOreport.PASTEL_GREEN
+    }
+)
+
 def colorByStatus(row):
     return DCOreport.key_color_rows(row, "status", key_color={"up": DCOreport.GREEN}, def_color=DCOreport.PASTEL_RED)
 
@@ -105,6 +117,12 @@ def create_DCI(dcocfg, dcorpt):
             eventHistory = DCOreport.column_wordwrap(eventHistory, ["Description"])
             eventHistory = eventHistory.apply(colorEventHistoryBySeverity, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Events History", eventHistory, tableset="eventHistory")
+
+        activeAlarms = DCOreport.csv_to_styleddf(system, instance,  "activeAlarms", dcocfg)
+        if not activeAlarms.data.empty:
+            activeAlarms = DCOreport.column_wordwrap(activeAlarms, ["Description", "Detail Description"])
+            activeAlarms = activeAlarms.apply(colorActiveAlarmsBySeverity, axis=1)
+            dcorpt.add_table("Network", "Switches", full_name, "Active Alarms", activeAlarms, tableset="activeAlarms")
 
 if __name__ == "__main__":
     # Load configuration and create a report

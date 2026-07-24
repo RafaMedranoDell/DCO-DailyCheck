@@ -52,6 +52,28 @@ def process_event_history(data, system, instance, dcocfg):
     event_history_status = fn.get_most_critical(severity_counts, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
     return event_history_status
 
+def process_active_alarms(data, system, instance, dcocfg):
+    if not data:
+        return "OK"
+    selected_columns = {
+        'severity': 'Severity',
+        'source': 'Source',
+        'name': 'Name',
+        'description': 'Description',
+        'detail-description': 'Detail Description',
+        'raise-time': 'Raise Time',
+        'acknowledge-time': 'Acknowledge Time',
+        'acknowledged': 'Acknowledged'
+    }
+    active_alarms = pd.DataFrame(data)
+    active_alarms = active_alarms[active_alarms['severity'].isin(['critical', 'major', 'minor', 'warning', 'informational'])]
+    active_alarms = active_alarms.reindex(columns=selected_columns.keys())
+    active_alarms = active_alarms.rename(columns=selected_columns)
+    active_alarms["Severity"] = active_alarms["Severity"].str.title()
+    dcocfg.save_dataframe_to_csv(active_alarms, system, instance, "activeAlarms")
+    severity_counts = active_alarms['Severity'].value_counts().reset_index()
+    return fn.get_most_critical(severity_counts, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
+
 def process_unit_state(data, system, instance, dcocfg):
     unitsdf = pd.DataFrame(data["dell-equipment:system"]["node"]["unit"])
     units_state = (unitsdf["unit-state"]=="up").all()
@@ -199,6 +221,7 @@ def proccess_info(dcocfg):
         # Alerts
         alert_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
         event_history_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
+        fn.process_if_not_empty(process_active_alarms, system, instance, "active-alarms", dcocfg)
 
         # Ports (pending implementation)
         ports_status = fn.process_if_not_empty(process_ports, system, instance, "ports", dcocfg)

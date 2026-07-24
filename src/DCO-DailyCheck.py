@@ -63,6 +63,7 @@ CHANGELOG = [
     ("",       "OS10",     "Title-cased event severity and fixed Events status calculation in OS10 system summary"),
     ("",       "OS10",     "Extended Events History to include major, minor and informational severities with consistent coloring"),
     ("",       "OS10",     "Include cleared events in OS10 Events History and exclude stateless events"),
+    ("",       "OS10",     "Added Active Alarms table to OS10 DCI report using active-alarms endpoint"),
 ]
 
 # Get the logger for this module
