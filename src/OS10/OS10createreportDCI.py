@@ -93,7 +93,7 @@ def create_DCI(dcocfg, dcorpt):
             dcorpt.add_table("Network", "Switches", full_name, "Power Supplies", powersuplies, tableset="Summary2/col1")
 
         fans = DCOreport.csv_to_styleddf(system, instance,  "fans", dcocfg)
-        if not fans.data.empty:
+        if not fans.data.empty and (fans.data["status"] != "up").any():
             fans = fans.apply(colorByStatus, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Fans", fans, tableset="Summary2/col1")
 
