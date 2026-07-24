@@ -30,8 +30,15 @@ El módulo se conecta a cada switch configurado y consulta cuatro fuentes de dat
 
 ### 4. Estado de los puertos
 
-- **Llamada**: `dell-port:ports`
-- **Qué obtiene**: para cada puerto físico, si está presente, su estado operacional, y si tiene alguna señal de fallo como pérdida de recepción o transmisión.
+- **Llamada**: `ietf-interfaces:interfaces-state`
+- **Qué obtiene**: para cada interfaz física del switch, su `admin-status` y `oper-status` (up/down) y la descripción (`dell-ethernet:description`) si existe.
+- **Formato canónico**: el nombre de puerto se normaliza a `ethernet1/1/X`.
+- **Formatos aceptados**: la configuración `ports_up` puede usar cualquiera de estas formas, que se convierten internamente a `ethernet1/1/X`:
+  - `ethernet1/1/1` (formato API)
+  - `Eth 1/1/1` o `eth 1/1/1` (formato CLI)
+  - `phy-eth1/1/1` (formato antiguo, mantenido por compatibilidad)
+- **Breakout**: los sub-puertos `ethernet1/1/24:1` se agrupan bajo el puerto base `ethernet1/1/24`.
+- **Filtrado**: se ignoran VLANs (`l2vlan`), LAGs (`ieee8023adLag`) y otros tipos de interfaz; solo se procesan las físicas (`iana-if-type:ethernetCsmacd`).
 
 ---
 

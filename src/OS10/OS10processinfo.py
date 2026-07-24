@@ -1,4 +1,5 @@
 import logging
+import re
 import pandas as pd
 import numpy as np
 import common.functions as fn
@@ -85,28 +86,39 @@ def process_power_supplies(data, system, instance, dcocfg):
     return "OK" if powersuplies_state else "Critical"
 
 def process_fans(data, system, instance, dcocfg):
-    powersupliesdf = pd.DataFrame(data["dell-equipment:system"]["node"]["power-supply"])
-    fansdf = pd.DataFrame(data["dell-equipment:system"]["node"]["fan-tray"])
+    node = data["dell-equipment:system"]["node"]
+    fan_parts = []
 
     ## Power Supplies Fans
-    exploded_df = powersupliesdf.explode('fan-info')
-    normalized_inner = pd.json_normalize(exploded_df['fan-info'])
-    normalized_inner.index = exploded_df.index
-    psfan_all = pd.concat([exploded_df[["psu-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+    if "power-supply" in node:
+        powersupliesdf = pd.DataFrame(node["power-supply"])
+        if "fan-info" in powersupliesdf.columns:
+            ps_with_fans = powersupliesdf[powersupliesdf["fan-info"].apply(lambda x: isinstance(x, list) and len(x) > 0)].copy()
+            if not ps_with_fans.empty:
+                exploded_df = ps_with_fans.explode('fan-info')
+                normalized_inner = pd.json_normalize(exploded_df['fan-info'])
+                normalized_inner.index = exploded_df.index
+                psfan_all = pd.concat([exploded_df[["psu-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+                psfan_all['container_id'] = 'Power Supply ' + psfan_all['psu-id'].astype(str)
+                psfan_all = psfan_all[['container_id', 'fan-id', 'fan-status']]
+                fan_parts.append(psfan_all)
 
     ## Fan Trays
-    exploded_df = fansdf.explode('fan-info')
-    normalized_inner = pd.json_normalize(exploded_df['fan-info'])
-    normalized_inner.index = exploded_df.index
-    trayfan_all = pd.concat([exploded_df[["fan-tray-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+    if "fan-tray" in node:
+        fansdf = pd.DataFrame(node["fan-tray"])
+        if "fan-info" in fansdf.columns:
+            ft_with_fans = fansdf[fansdf["fan-info"].apply(lambda x: isinstance(x, list) and len(x) > 0)].copy()
+            if not ft_with_fans.empty:
+                exploded_df = ft_with_fans.explode('fan-info')
+                normalized_inner = pd.json_normalize(exploded_df['fan-info'])
+                normalized_inner.index = exploded_df.index
+                trayfan_all = pd.concat([exploded_df[["fan-tray-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+                trayfan_all['container_id'] = 'Fan Tray ' + trayfan_all['fan-tray-id'].astype(str)
+                trayfan_all = trayfan_all[['container_id', 'fan-id', 'fan-status']]
+                fan_parts.append(trayfan_all)
 
-    ## Join together PS fans and tray fans
-    psfan_all['container_id'] = 'Power Supply ' + psfan_all['psu-id'].astype(str)
-    trayfan_all['container_id'] = 'Fan Tray ' + trayfan_all['fan-tray-id'].astype(str)
-    psfan_all = psfan_all[['container_id', 'fan-id', 'fan-status']]
-    trayfan_all = trayfan_all[['container_id', 'fan-id', 'fan-status']]
-    fan_all = pd.concat([psfan_all, trayfan_all], ignore_index=True)
-    fan_state = (fan_all["fan-status"]=="up").all()
+    fan_all = pd.concat(fan_parts, ignore_index=True) if fan_parts else pd.DataFrame(columns=['container_id', 'fan-id', 'fan-status'])
+    fan_state = (fan_all["fan-status"]=="up").all() if not fan_all.empty else True
 
     # Save the DataFrame as a CSV
     fan_all.rename(columns={'container_id':'Container', 'fan-id':'Fan ID', 'fan-status':'status'}, inplace=True)
@@ -121,57 +133,75 @@ def process_ports(data, system, instance, dcocfg):
     if not expected_up:
         return "n/a"
 
-    portsdf = pd.DataFrame(data["dell-port:ports"]["ports-state"]["port"])
+    def _normalize_port_name(name):
+        """Normalize any OS10 port name to the canonical ethernet1/1/X form.
 
-    # Create a new column with the first element of the 'channel' array
-    portsdf['channel_first'] = portsdf['channel'].apply(lambda x: x[0] if isinstance(x, list) and len(x) > 0 else None)
+        Accepts inputs such as:
+          - ethernet1/1/1, eth 1/1/1, Eth 1/1/1
+          - phy-eth1/1/1
+          - ethernet1/1/24:1 (sub-port suffix is stripped to use the base port)
+        """
+        name = name.strip().lower()
+        name = re.sub(r"\s+", "", name)
+        name = re.sub(r"^phy-eth", "ethernet", name)
+        name = re.sub(r"^eth(ernet)?", "ethernet", name)
+        if ":" in name:
+            name = name.split(":")[0]
+        return name
 
-    # Filter non-None rows and normalize the JSON data
-    channel_data = portsdf[portsdf['channel_first'].notna()]['channel_first']
-    normalized_channel = pd.json_normalize(channel_data)
+    def _port_sort_key(name):
+        """Sort port names numerically by slot/port (e.g. 1/1/10 after 1/1/9)."""
+        parts = name.replace("ethernet", "").split("/")
+        return tuple(int(p) for p in parts if p)
 
-    # Reset index to align with the original DataFrame
-    normalized_channel.index = portsdf[portsdf['channel_first'].notna()].index
+    # Build a DataFrame from the ietf-interfaces:interfaces-state response
+    interfaces = pd.DataFrame(data.get("interface", []))
+    # Keep only physical Ethernet interfaces (exclude VLAN, LAG, etc.)
+    interfaces = interfaces[interfaces["type"] == "iana-if-type:ethernetCsmacd"].copy()
+    interfaces["port_name"] = interfaces["name"].apply(_normalize_port_name)
 
-    # Combine the normalized channel data with the original 'name' and 'present' columns
-    port_status = pd.concat([portsdf[['name', 'present']], normalized_channel], axis=1)
+    # Normalize expected-up list to the same naming convention
+    expected_up_norm = {_normalize_port_name(n) for n in expected_up}
 
-    # Drop the temporary 'channel_first' column from the original DataFrame
-    portsdf = portsdf.drop(columns=['channel_first'])
+    # Determine the set of all base ports present in interfaces-state plus any
+    # expected ports that may not appear in the JSON (treat missing as down).
+    all_port_names = sorted(set(interfaces["port_name"]).union(expected_up_norm), key=_port_sort_key)
 
-    # Replace NaN in the normalized columns for rows where 'channel' was NaN
-    port_status = port_status.fillna({'sub-port': np.nan, 'state': np.nan, 'rx-power': np.nan})  # Adjust based on your JSON keys
+    # Group sub-interfaces (e.g. breakout 24:1, 24:2) by base port. A base port
+    # is considered up if any of its sub-interfaces is oper-status == up.
+    # The description is taken from the first non-empty sub-interface description.
+    is_up = {}
+    descriptions = {}
+    for port_name in all_port_names:
+        sub = interfaces[interfaces["port_name"] == port_name]
+        if sub.empty:
+            is_up[port_name] = False
+            descriptions[port_name] = ""
+        else:
+            is_up[port_name] = (sub["oper-status"] == "up").any()
+            desc_series = sub.get("dell-ethernet:description", pd.Series(dtype=object))
+            desc = desc_series.dropna().astype(str).str.strip()
+            desc = desc[desc != ""]
+            descriptions[port_name] = desc.iloc[0] if not desc.empty else ""
 
-    # Add a column to determine if an interface is "up" based on the conditions
-    port_status['is_up'] = (
-        (port_status['present'] == True) &
-        (port_status['state'] == True) &
-        (port_status.get('rx-loss', False) == False) &  # Use .get() to handle missing columns
-        (port_status.get('tx-loss', False) == False) &
-        (port_status.get('tx-disable', False) == False)
-    )
-
-    # Add a column to determine if the interface is expected to be "up"
-    port_status['expected_up'] = port_status['name'].isin(expected_up)
-
-    # Add 'Status' and 'Expected Status' columns
-    port_status['Status'] = port_status['is_up'].map({True: 'Up', False: 'Down'})
-    port_status['Expected Status'] = port_status['expected_up'].map({True: 'Up', False: 'Down'})
-
-    # Rename column "name"
-    port_status.rename(columns={'name':'Port name'}, inplace=True)
+    port_status = pd.DataFrame({
+        "Port name": all_port_names,
+        "Description": [descriptions[p] for p in all_port_names],
+        "Status": ["Up" if is_up[p] else "Down" for p in all_port_names],
+        "Expected Status": ["Up" if p in expected_up_norm else "Down" for p in all_port_names]
+    })
 
     # Check unexpected downs (expected up but actually down)
-    unexpected_downs = port_status[(~port_status['is_up'] & port_status['expected_up'])][['Port name']]
+    unexpected_downs = port_status[(port_status["Status"] == "Down") & (port_status["Expected Status"] == "Up")]
 
     # Check unexpected ups (expected down but actually up)
-    unexpected_ups = port_status[(port_status['is_up'] & ~port_status['expected_up'])][['Port name']]
+    unexpected_ups = port_status[(port_status["Status"] == "Up") & (port_status["Expected Status"] == "Down")]
 
     # Filter out ports that are expected down and actually down (not actionable)
-    port_status = port_status[~((port_status['Status'] == 'Down') & (port_status['Expected Status'] == 'Down'))]
+    port_status = port_status[~((port_status["Status"] == "Down") & (port_status["Expected Status"] == "Down"))]
 
     # Save the DataFrame as a CSV
-    dcocfg.save_dataframe_to_csv(port_status[['Port name', 'Status', 'Expected Status']], system, instance, "port_status")
+    dcocfg.save_dataframe_to_csv(port_status[["Port name", "Description", "Status", "Expected Status"]], system, instance, "port_status")
 
     if not unexpected_downs.empty:
         return "Critical"
@@ -204,8 +234,8 @@ def proccess_info(dcocfg):
         event_history_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
         fn.process_if_not_empty(process_active_alarms, system, instance, "active-alarms", dcocfg)
 
-        # Ports (pending implementation)
-        ports_status = fn.process_if_not_empty(process_ports, system, instance, "ports", dcocfg)
+        # Ports
+        ports_status = fn.process_if_not_empty(process_ports, system, instance, "interfaces-state", dcocfg)
 
         instance_summary = [
             ["Unit State", unit_state],
