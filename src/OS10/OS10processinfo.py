@@ -85,28 +85,39 @@ def process_power_supplies(data, system, instance, dcocfg):
     return "OK" if powersuplies_state else "Critical"
 
 def process_fans(data, system, instance, dcocfg):
-    powersupliesdf = pd.DataFrame(data["dell-equipment:system"]["node"]["power-supply"])
-    fansdf = pd.DataFrame(data["dell-equipment:system"]["node"]["fan-tray"])
+    node = data["dell-equipment:system"]["node"]
+    fan_parts = []
 
     ## Power Supplies Fans
-    exploded_df = powersupliesdf.explode('fan-info')
-    normalized_inner = pd.json_normalize(exploded_df['fan-info'])
-    normalized_inner.index = exploded_df.index
-    psfan_all = pd.concat([exploded_df[["psu-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+    if "power-supply" in node:
+        powersupliesdf = pd.DataFrame(node["power-supply"])
+        if "fan-info" in powersupliesdf.columns:
+            ps_with_fans = powersupliesdf[powersupliesdf["fan-info"].apply(lambda x: isinstance(x, list) and len(x) > 0)].copy()
+            if not ps_with_fans.empty:
+                exploded_df = ps_with_fans.explode('fan-info')
+                normalized_inner = pd.json_normalize(exploded_df['fan-info'])
+                normalized_inner.index = exploded_df.index
+                psfan_all = pd.concat([exploded_df[["psu-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+                psfan_all['container_id'] = 'Power Supply ' + psfan_all['psu-id'].astype(str)
+                psfan_all = psfan_all[['container_id', 'fan-id', 'fan-status']]
+                fan_parts.append(psfan_all)
 
     ## Fan Trays
-    exploded_df = fansdf.explode('fan-info')
-    normalized_inner = pd.json_normalize(exploded_df['fan-info'])
-    normalized_inner.index = exploded_df.index
-    trayfan_all = pd.concat([exploded_df[["fan-tray-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+    if "fan-tray" in node:
+        fansdf = pd.DataFrame(node["fan-tray"])
+        if "fan-info" in fansdf.columns:
+            ft_with_fans = fansdf[fansdf["fan-info"].apply(lambda x: isinstance(x, list) and len(x) > 0)].copy()
+            if not ft_with_fans.empty:
+                exploded_df = ft_with_fans.explode('fan-info')
+                normalized_inner = pd.json_normalize(exploded_df['fan-info'])
+                normalized_inner.index = exploded_df.index
+                trayfan_all = pd.concat([exploded_df[["fan-tray-id"]], normalized_inner[["fan-id", "fan-status"]]], axis=1)
+                trayfan_all['container_id'] = 'Fan Tray ' + trayfan_all['fan-tray-id'].astype(str)
+                trayfan_all = trayfan_all[['container_id', 'fan-id', 'fan-status']]
+                fan_parts.append(trayfan_all)
 
-    ## Join together PS fans and tray fans
-    psfan_all['container_id'] = 'Power Supply ' + psfan_all['psu-id'].astype(str)
-    trayfan_all['container_id'] = 'Fan Tray ' + trayfan_all['fan-tray-id'].astype(str)
-    psfan_all = psfan_all[['container_id', 'fan-id', 'fan-status']]
-    trayfan_all = trayfan_all[['container_id', 'fan-id', 'fan-status']]
-    fan_all = pd.concat([psfan_all, trayfan_all], ignore_index=True)
-    fan_state = (fan_all["fan-status"]=="up").all()
+    fan_all = pd.concat(fan_parts, ignore_index=True) if fan_parts else pd.DataFrame(columns=['container_id', 'fan-id', 'fan-status'])
+    fan_state = (fan_all["fan-status"]=="up").all() if not fan_all.empty else True
 
     # Save the DataFrame as a CSV
     fan_all.rename(columns={'container_id':'Container', 'fan-id':'Fan ID', 'fan-status':'status'}, inplace=True)
