@@ -66,6 +66,7 @@ CHANGELOG = [
     ("",       "OS10",     "Added Active Alarms table to OS10 DCI report using active-alarms endpoint"),
     ("",       "OS10",     "Show Power Supplies DCI table only when a PSU is not up"),
     ("",       "OS10",     "Show Fans DCI table only when a fan is not up"),
+    ("",       "OS10",     "Removed Temperatures table and Temperature field from OS10 reports"),
 ]
 
 # Get the logger for this module

@@ -97,7 +97,6 @@
                     "activeAlarms": "active_alarms.csv",
                     "powersuplies": "powersuplies.csv",
                     "fans": "fans.csv",
-                    "thermal": "thermal.csv",
                     "port_status": "port_status.csv",
                     "systemSummary": "system_summary.csv"
                 }

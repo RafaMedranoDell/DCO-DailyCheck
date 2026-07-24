@@ -147,8 +147,6 @@ def getinfo(dcocfg, **kwargs):
         # Fetch hardware status
         logger.info(f"{system}/{instance}: Fetching equipment/environment")
         data = os10instance.equipment()
-        environment_unit = fn.get_nested(data, ["dell-equipment:system", "environment", "unit"], [])
-        thermal_sensor = fn.get_nested(data, ["dell-equipment:system", "environment", "thermal-sensor"], [])
         dcocfg.save_json(data, system, instance, "equipment")
 
         # Fetch switch port info

@@ -116,26 +116,6 @@ def process_fans(data, system, instance, dcocfg):
 
     return "OK" if fan_state else "Critical"
 
-def process_thermal_sensor(data, system, instance, dcocfg):
-    unittempdf = pd.DataFrame(data["dell-equipment:system"]["environment"]["unit"])
-    thermaldf = pd.DataFrame(data["dell-equipment:system"]["environment"]["thermal-sensor"])
-    selected_columns = {
-        "sensor-name": "Sensor",
-        "sensor-temp": "Temp Cº",
-    }
-
-    unittempdf['sensor-name'] = "Unit_temp"
-    unittempdf.rename(columns={'unit-temp':'sensor-temp'}, inplace=True)
-
-    ## Join together unit temp and thermal sensors
-    thermal_all = pd.concat([unittempdf[["unit-id", "sensor-name", "sensor-temp"]], thermaldf[["unit-id", "sensor-name", "sensor-temp"]]], ignore_index=True)
-    thermal_all["sensor-name"] = thermal_all["sensor-name"].str.replace("_", " ")
-    thermal_all.rename(columns={'unit-id':'Unit ID', 'sensor-name':'Sensor', 'sensor-temp':'Temp Cº'}, inplace=True)
-
-    # Save the DataFrame as a CSV
-    dcocfg.save_dataframe_to_csv(thermal_all, system, instance, "thermal")
-    return DCOreport.rate_num_value(thermal_all["Temp Cº"].max(), [0, 45, 60, 100], ["OK", "Warning", "Critical"])
-
 def process_ports(data, system, instance, dcocfg):
     instance_info = dcocfg.instanceInfo(system, instance)
     expected_up = instance_info.get("ports_up", [])
@@ -216,7 +196,6 @@ def proccess_info(dcocfg):
         unit_state = fn.process_if_not_empty(process_unit_state, system, instance, "equipment", dcocfg)
         power_supplies = fn.process_if_not_empty(process_power_supplies, system, instance, "equipment", dcocfg)
         fans = fn.process_if_not_empty(process_fans, system, instance, "equipment", dcocfg)
-        thermal_sensor = fn.process_if_not_empty(process_thermal_sensor, system, instance, "equipment", dcocfg)
 
         # Alerts
         alert_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
@@ -230,7 +209,6 @@ def proccess_info(dcocfg):
             ["Unit State", unit_state],
             ["Power Supplies", power_supplies],
             ["Fans", fans],
-            ["Temperature", thermal_sensor],
             ["Ports", ports_status],
             ["Alerts", alert_summary_status],
             ["Events", event_history_status]

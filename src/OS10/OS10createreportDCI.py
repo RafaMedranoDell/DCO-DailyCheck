@@ -9,14 +9,6 @@ def colorRedNonZero(val):
 def colorYellowNonZero(val):
     return DCOreport.PASTEL_YELLOW if val != 0 else ''
 
-colorTempRows = functools.partial(
-    DCOreport.rate_num_rows,
-    column="Temp Cº",
-    rate_intervals=[0, 45, 60, 100],
-    rating=DCOreport.COLORS_GYR,
-    force_conversion=True
-)
-
 colorBySeverityVal = functools.partial(
     DCOreport.key_color_value,
     key_color={
@@ -96,11 +88,6 @@ def create_DCI(dcocfg, dcorpt):
         if not fans.data.empty and (fans.data["status"] != "up").any():
             fans = fans.apply(colorByStatus, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Fans", fans, tableset="Summary2/col1")
-
-        thermal = DCOreport.csv_to_styleddf(system, instance,  "thermal", dcocfg)
-        if not thermal.data.empty:
-            thermal = thermal.apply(colorTempRows, axis=1)
-            dcorpt.add_table("Network", "Switches", full_name, "Temperatures", thermal, tableset="Summary2/col1")
 
         portSummary = DCOreport.csv_to_styleddf(system, instance,  "port_status", dcocfg)
         if not portSummary.data.empty:
