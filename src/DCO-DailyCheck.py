@@ -68,6 +68,8 @@ CHANGELOG = [
     ("",       "OS10",     "Show Fans DCI table only when a fan is not up"),
     ("",       "OS10",     "Removed Temperatures table and Temperature field from OS10 reports"),
     ("",       "OS10",     "Filter Port Status DCI table to exclude expected-down and actually-down ports"),
+    ("",       "OS10",     "Removed Power Supplies and Fans rows from OS10 System Summary"),
+    ("",       "OS10",     "Removed System Summary and Alert Summary tables from OS10 DCI report"),
 ]
 
 # Get the logger for this module

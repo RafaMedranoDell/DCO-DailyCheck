@@ -92,7 +92,6 @@
                     "ports": "ports.json"
                 },
                 "csv": {
-                    "alertSummary": "alert_summary.csv",
                     "eventHistory": "event_history.csv",
                     "activeAlarms": "active_alarms.csv",
                     "powersuplies": "powersuplies.csv",

@@ -25,8 +25,6 @@ def process_alarm_summary(data, system, instance, dcocfg):
     alert_summary["Count"] = pd.to_numeric(alert_summary["Count"], errors="coerce").fillna(0).astype(int)
     alert_summary = alert_summary.sort_values("Severity")
 
-    dcocfg.save_dataframe_to_csv(alert_summary, system, instance, "alertSummary")
-
     alert_summary = alert_summary[alert_summary["Count"] > 0]
     alert_summary_status = fn.get_most_critical(alert_summary, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
     return alert_summary_status
@@ -198,8 +196,8 @@ def proccess_info(dcocfg):
 
         # Hardware status
         unit_state = fn.process_if_not_empty(process_unit_state, system, instance, "equipment", dcocfg)
-        power_supplies = fn.process_if_not_empty(process_power_supplies, system, instance, "equipment", dcocfg)
-        fans = fn.process_if_not_empty(process_fans, system, instance, "equipment", dcocfg)
+        fn.process_if_not_empty(process_power_supplies, system, instance, "equipment", dcocfg)
+        fn.process_if_not_empty(process_fans, system, instance, "equipment", dcocfg)
 
         # Alerts
         alert_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
@@ -211,8 +209,6 @@ def proccess_info(dcocfg):
 
         instance_summary = [
             ["Unit State", unit_state],
-            ["Power Supplies", power_supplies],
-            ["Fans", fans],
             ["Ports", ports_status],
             ["Alerts", alert_summary_status],
             ["Events", event_history_status]
