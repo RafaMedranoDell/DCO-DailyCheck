@@ -24,8 +24,7 @@ l.propagate = False
     "dell-alarm:alarm-info": Alarms info
     "dell-equipment:system": Equipment info
     "dell-equipment:system/environment": Environment info
-    "dell-port:ports": Ports info
-    "dell-port:ports/ports-state": Ports state
+    "ietf-interfaces:interfaces-state": Interface operational state
 """
 
 class OS10api():
@@ -106,15 +105,15 @@ class OS10api():
         response_json = response.json()
         return response_json
 
-    def ports(self):
-        response = self.command("GET", "dell-port:ports")
+    def interfaces_state(self):
+        response = self.command("GET", "ietf-interfaces:interfaces-state")
 
         if response.status_code != requests.codes.ok:
             self.log(logging.ERROR, f'{response.status_code}:{response.text}')
             return {}
 
         response_json = response.json()
-        return response_json
+        return response_json["ietf-interfaces:interfaces-state"]
 
 def getinfo(dcocfg, **kwargs):
     logger.info(f'Getting info from {system} systems')
@@ -149,10 +148,10 @@ def getinfo(dcocfg, **kwargs):
         data = os10instance.equipment()
         dcocfg.save_json(data, system, instance, "equipment")
 
-        # Fetch switch port info
-        logger.info(f"{system}/{instance}: Fetching port info")
-        data = os10instance.ports()
-        dcocfg.save_json(data, system, instance, "ports")
+        # Fetch interfaces state for port status processing
+        logger.info(f"{system}/{instance}: Fetching interfaces state")
+        data = os10instance.interfaces_state()
+        dcocfg.save_json(data, system, instance, "interfaces-state")
 
 if __name__ == "__main__":
     # Load configuration data from the encrypted config file

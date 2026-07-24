@@ -89,7 +89,7 @@
                     "event-history": "event_history.json",
                     "active-alarms": "active_alarms.json",
                     "equipment": "equipment.json",
-                    "ports": "ports.json"
+                    "interfaces-state": "interfaces_state.json"
                 },
                 "csv": {
                     "eventHistory": "event_history.csv",
@@ -109,9 +109,9 @@
                     "certHash": "",
                     "info": {
                         "ports_up": [
-                            "phy-eth1/1/1",
-                            "phy-eth1/1/2",
-                            "phy-eth1/1/3"
+                            "ethernet1/1/1",
+                            "ethernet1/1/2",
+                            "ethernet1/1/3"
                         ]
                     }
                 }

@@ -69,6 +69,7 @@ CHANGELOG = [
     ("",       "OS10",     "Filtered Port Status DCI table to exclude expected-down and actually-down ports"),
     ("",       "OS10",     "Renamed OS10 alert references to alarms for terminology consistency"),
     ("1.17.1", "OS10",     "Fixed process_fans crash when power-supply has no fan-info"),
+    ("",       "OS10",     "Use ietf-interfaces:interfaces-state for OS10 port status with ethernetX/Y/Z naming and descriptions"),
 ]
 
 # Get the logger for this module
