@@ -4,7 +4,7 @@ import functools
 import common.DCOreport as DCOreport
 from common.DCOconfig import DCOconfig
 
-color_alertsBySeverityVal = functools.partial(
+color_alarmsBySeverityVal = functools.partial(
     DCOreport.key_color_value,
     key_color={
         "Critical": DCOreport.PASTEL_RED,
@@ -24,7 +24,7 @@ def create_DC(dcocfg, dcorpt):
 
         # Colorize the data columns based on the status
         for instance in summaryDfsty.data.columns:
-            summaryDfsty = DCOreport.apply_styler_map(summaryDfsty, color_alertsBySeverityVal, subset=[instance])
+            summaryDfsty = DCOreport.apply_styler_map(summaryDfsty, color_alarmsBySeverityVal, subset=[instance])
 
         # Add table to the report
         dcorpt.add_table("Network", "", "", "Switches", summaryDfsty)

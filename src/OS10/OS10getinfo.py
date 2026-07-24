@@ -86,7 +86,7 @@ class OS10api():
         response_json = response.json()
         return response_json
 
-    def alerts(self):
+    def alarm_info(self):
         response = self.command("GET", "dell-alarm:alarm-info")
 
         if response.status_code != requests.codes.ok:
@@ -137,9 +137,9 @@ def getinfo(dcocfg, **kwargs):
             logger.error(f'ERROR: Unable to get token for "{instance}".')
             continue
 
-        # Fetch alerts and save to the specified JSON file
-        logger.info(f"{system}/{instance}: Fetching alerts")
-        data = os10instance.alerts()
+        # Fetch alarm info and save to the specified JSON files
+        logger.info(f"{system}/{instance}: Fetching alarm info")
+        data = os10instance.alarm_info()
         dcocfg.save_json(data.get("alarm-summary", []), system, instance, "alarm-summary")
         dcocfg.save_json(data.get("event-history", []), system, instance, "event-history")
         dcocfg.save_json(data.get("active-alarms", []), system, instance, "active-alarms")

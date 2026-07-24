@@ -14,20 +14,20 @@ logger = fn.get_module_logger(__name__)
 OS10_DATETIME_FMT = "%a %b %d %H:%M:%S %Y"
 
 def process_alarm_summary(data, system, instance, dcocfg):
-    # Alert summary
+    # Alarm summary
     severity_order = ["critical", "major", "minor", "warning", "informational"]
-    alert_summary = pd.DataFrame(list(data.items()), columns=["Severity", "Count"])
-    alert_summary["Severity"] = alert_summary["Severity"].str.replace("-count", "")
-    alert_summary = alert_summary[alert_summary["Severity"].isin(severity_order)]
-    alert_summary["Severity"] = alert_summary["Severity"].str.title()
+    alarm_summary = pd.DataFrame(list(data.items()), columns=["Severity", "Count"])
+    alarm_summary["Severity"] = alarm_summary["Severity"].str.replace("-count", "")
+    alarm_summary = alarm_summary[alarm_summary["Severity"].isin(severity_order)]
+    alarm_summary["Severity"] = alarm_summary["Severity"].str.title()
     severity_order_titled = [s.title() for s in severity_order]
-    alert_summary["Severity"] = pd.Categorical(alert_summary["Severity"], categories=severity_order_titled, ordered=True)
-    alert_summary["Count"] = pd.to_numeric(alert_summary["Count"], errors="coerce").fillna(0).astype(int)
-    alert_summary = alert_summary.sort_values("Severity")
+    alarm_summary["Severity"] = pd.Categorical(alarm_summary["Severity"], categories=severity_order_titled, ordered=True)
+    alarm_summary["Count"] = pd.to_numeric(alarm_summary["Count"], errors="coerce").fillna(0).astype(int)
+    alarm_summary = alarm_summary.sort_values("Severity")
 
-    alert_summary = alert_summary[alert_summary["Count"] > 0]
-    alert_summary_status = fn.get_most_critical(alert_summary, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
-    return alert_summary_status
+    alarm_summary = alarm_summary[alarm_summary["Count"] > 0]
+    alarm_summary_status = fn.get_most_critical(alarm_summary, "Severity", ["Critical", "Major", "Minor", "Warning"], "OK")
+    return alarm_summary_status
 
 def process_event_history(data, system, instance, dcocfg):
     # Event history detail
@@ -199,8 +199,8 @@ def proccess_info(dcocfg):
         fn.process_if_not_empty(process_power_supplies, system, instance, "equipment", dcocfg)
         fn.process_if_not_empty(process_fans, system, instance, "equipment", dcocfg)
 
-        # Alerts
-        alert_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
+        # Alarms
+        alarm_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
         event_history_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
         fn.process_if_not_empty(process_active_alarms, system, instance, "active-alarms", dcocfg)
 
@@ -210,7 +210,7 @@ def proccess_info(dcocfg):
         instance_summary = [
             ["Unit State", unit_state],
             ["Ports", ports_status],
-            ["Alerts", alert_summary_status],
+            ["Alarms", alarm_summary_status],
             ["Events", event_history_status]
         ]
 

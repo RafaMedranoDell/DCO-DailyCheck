@@ -56,9 +56,9 @@ CHANGELOG = [
     ("",       "REPORTS",  "Updated ESX field name from Host Health to ESXi Status"),
     ("",       "REPORTS",  "Reordered PPCR DC alert fields: Security Alerts before System & Storage Alerts"),
     ("",       "REPORTS",  "Reordered PPCR DC job fields: Protection Jobs before System Jobs"),
-    ("1.17.0", "OS10",     "Expanded Alert Summary to include all alarm-summary severities (Critical, Major, Minor, Warning, Informational, Acknowledged, Total)"),
+    ("1.17.0", "OS10",     "Expanded Alarm Summary to include all alarm-summary severities (Critical, Major, Minor, Warning, Informational, Acknowledged, Total)"),
     ("",       "OS10",     "Updated DC and DCI color maps to include Minor and use consistent pastel colors"),
-    ("",       "OS10",     "Removed Acknowledged and Total counts from OS10 Alert Summary"),
+    ("",       "OS10",     "Removed Acknowledged and Total counts from OS10 Alarm Summary"),
     ("",       "OS10",     "Renamed Alerts By Severity to Events History and aligned CSV/data_type names"),
     ("",       "OS10",     "Title-cased event severity and fixed Events status calculation in OS10 system summary"),
     ("",       "OS10",     "Extended Events History to include major, minor and informational severities with consistent coloring"),
@@ -70,6 +70,7 @@ CHANGELOG = [
     ("",       "OS10",     "Filter Port Status DCI table to exclude expected-down and actually-down ports"),
     ("",       "OS10",     "Removed Power Supplies and Fans rows from OS10 System Summary"),
     ("",       "OS10",     "Removed System Summary and Alert Summary tables from OS10 DCI report"),
+    ("",       "OS10",     "Renamed OS10 alerts references to alarms for terminology consistency"),
 ]
 
 # Get the logger for this module

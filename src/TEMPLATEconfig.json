@@ -85,7 +85,7 @@
             },
             "files": {
                 "json": {
-                    "alarm-summary": "alerts_summary.json",
+                    "alarm-summary": "alarm_summary.json",
                     "event-history": "event_history.json",
                     "active-alarms": "active_alarms.json",
                     "equipment": "equipment.json",
