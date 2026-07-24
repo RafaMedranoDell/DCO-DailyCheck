@@ -163,14 +163,18 @@ def process_ports(data, system, instance, dcocfg):
     # Rename column "name"
     port_status.rename(columns={'name':'Port name'}, inplace=True)
 
-    # Save the DataFrame as a CSV
-    dcocfg.save_dataframe_to_csv(port_status[['Port name', 'Status', 'Expected Status']], system, instance, "port_status")
-
     # Check unexpected downs (expected up but actually down)
     unexpected_downs = port_status[(~port_status['is_up'] & port_status['expected_up'])][['Port name']]
 
     # Check unexpected ups (expected down but actually up)
     unexpected_ups = port_status[(port_status['is_up'] & ~port_status['expected_up'])][['Port name']]
+
+    # Filter out ports that are expected down and actually down (not actionable)
+    port_status = port_status[~((port_status['Status'] == 'Down') & (port_status['Expected Status'] == 'Down'))]
+
+    # Save the DataFrame as a CSV
+    dcocfg.save_dataframe_to_csv(port_status[['Port name', 'Status', 'Expected Status']], system, instance, "port_status")
+
     if not unexpected_downs.empty:
         return "Critical"
     elif not unexpected_ups.empty:
