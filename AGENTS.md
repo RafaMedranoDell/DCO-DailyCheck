@@ -13,9 +13,19 @@ This file captures important project conventions, design decisions, and workflow
 
 ## Repository Skills and Conventions
 
-- Repository skills live under `.agents/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`). Prefer using them when they match the task.
+- Repository skills live under `.agents/skills/` and `.devin/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`, `update-module-readme`). Prefer using them when they match the task.
 - All git commit messages, tag messages, and artifact contents should be in English.
 - Do **not** include AI attribution in commit messages.
+
+## Module README Maintenance
+
+- Whenever a system module under `src/<system>/` is modified, review and update `src/<system>/README.md` to match the code changes.
+- Use the `update-module-readme` skill as a guide.
+- Keep a common structure: Description, Information collected, DC report, DCI report, Configuration notes.
+- Preserve the language of the existing README (e.g. `src/OS10/README.md` is in Spanish).
+- Remove obsolete endpoints, file mappings, report tables or configuration fields.
+- Add notes for naming conventions, filters or special behavior when they exist (as done for OS10 port status).
+- README updates should be part of the same commit as the code changes, not a separate release.
 
 ## Release and Versioning Workflow
 
