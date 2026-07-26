@@ -1,0 +1,104 @@
+# DCO Daily Check - Project Notes for AI Assistants
+
+This file captures important project conventions, design decisions, and workflows learned during development. Keep it updated so future conversations can build on prior work without re-discovering it.
+
+## Project Overview
+
+- **Name:** DCO Daily Check automation
+- **Language:** Python 3
+- **Main entry:** `src/DCO-DailyCheck.py`
+- **Supported systems:** Data Domain (DD), PowerProtect Data Manager (PPDM), Elastic Cloud (ECS), PowerProtect Cyber Recovery (PPCR), Dell Switches (OS10).
+- **Configuration:** `config_encrypted.json` (local, gitignored) plus `TEMPLATEconfig.json` (tracked template).
+- **Outputs:** JSON/CSV files under `src/files/`, HTML/Excel reports.
+
+## Repository Skills and Conventions
+
+- Repository skills live under `.agents/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`). Prefer using them when they match the task.
+- All git commit messages, tag messages, and artifact contents should be in English.
+- Do **not** include AI attribution in commit messages.
+
+## Release and Versioning Workflow
+
+1. **Branch:**
+   - Start from `main`.
+   - Pull latest: `git checkout main && git pull origin main`.
+   - Create a dedicated branch: `feature/descriptive-kebab-case-name` for features, `fix/...` for bugs, `refactor/...`, `chore/...`, `docs/...`.
+2. **Develop and verify:**
+   - Implement changes.
+   - Run `python -m py_compile src/DCO-DailyCheck.py src/<system>/<system>*.py` for syntax checks.
+   - Use `src/files/json/` sample files for manual function-level testing with a mocked `DCOconfig`.
+3. **Version and changelog:**
+   - Version lives in `src/DCO-DailyCheck.py` (`__version__` and `CHANGELOG`).
+   - Update `CHANGELOG` with new entries grouped under the target version.
+   - Use `semver-version-detector` / `update-dco-version-changelog` skills when applicable.
+4. **Artifact:**
+   - Create or update a Markdown artifact in `src/files/artifacts/` named `vX.Y.Z-descriptive-slug.md`.
+   - Use `# MISSION:` for implemented changes or `# PROPOSED PLAN:` for architectural plans.
+   - Required sections: Objective / Mission, Analysis / Background, Implementation Details, Modules / Files Updated, Impact and Benefits, Verification, Branch.
+5. **Commit, merge and tag:**
+   - Stage only tracked/relevant files (`config_encrypted.json` is gitignored and should not be committed).
+   - Commit with a Conventional Commit message in English.
+   - Push the feature branch.
+   - Merge to `main` with `--no-ff`: `git checkout main && git pull origin main && git merge --no-ff feature/...`.
+   - Push `main`.
+   - Create an annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`.
+   - Push tags: `git push origin --tags`.
+
+## Verification (General)
+
+- **Syntax:** `python -m py_compile src/DCO-DailyCheck.py src/<module>/*.py`
+- **Manual module tests:** Import the module from `src/`, mock `DCOconfig` with `filePath`, `save_json`, `save_dataframe_to_csv`, `load_json`, `instanceInfo`, etc., and feed JSON samples from `src/files/json/`.
+- **End-to-end:** Run `python src/DCO-DailyCheck.py` with the desired logging level and limit options.
+
+## Configuration Files
+
+- `src/TEMPLATEconfig.json`: Tracked template. New file mappings and instance info examples go here.
+- `src/config_encrypted.json`: Real per-environment configuration, gitignored. It is generated/updated from `TEMPLATEconfig.json`.
+- **Known issue:** `config_tool.py --update` does **not** propagate changed values for existing scalar keys or lists (it only adds/removes keys). Until fixed, update `config_encrypted.json` manually or delete and regenerate from the template.
+- `src/config_encrypted.json` must keep the mapping `interfaces-state -> interfaces_state.json` for OS10 port status.
+
+## OS10 Module Conventions
+
+### Port Status (v1.17.1 onwards)
+
+- **Source of truth:** `ietf-interfaces:interfaces-state` RESTCONF endpoint.
+- **Legacy source removed:** `dell-port:ports` is no longer fetched or used for port status.
+- **Canonical port name format:** `ethernetX/Y/Z` (matches the API and is close to the CLI `Eth X/Y/Z`).
+- **Accepted input formats in `ports_up`:** `ethernetX/Y/Z`, `Eth X/Y/Z`, `eth X/Y/Z`, `phy-ethX/Y/Z` (legacy). All are normalized internally.
+- **Breakout sub-ports:** Names like `ethernetX/Y/Z:N` are mapped to the base port `ethernetX/Y/Z`; the base port is considered up if any sub-interface is `oper-status == up`.
+- **Output CSV (`port_status.csv`) columns:** `Port name`, `Description`, `Status`, `Expected Status`.
+- **Port ordering:** Numeric by slot/port (`1/1/9` before `1/1/10`, `1/1/24` after `1/1/8`).
+- **Filtering:** Only `iana-if-type:ethernetCsmacd` interfaces are processed; VLANs (`l2vlan`) and LAGs (`ieee8023adLag`) are ignored.
+
+### Files
+
+- `src/OS10/OS10getinfo.py`: Collects data from OS10 switches. Saves `interfaces_state.json` for port status.
+- `src/OS10/OS10processinfo.py`: Processes collected JSON into summary CSVs (`systemSummary.csv`, `port_status.csv`, etc.).
+- `src/OS10/OS10createreportDCI.py` and `OS10createreportDC.py`: Generate DCI and DC HTML reports from CSVs.
+- `src/OS10/README.md`: Documents OS10 calls, reports, and naming conventions.
+
+## General Code Conventions
+
+- Use existing libraries only (pandas, requests, etc.); check `src/` before adding dependencies.
+- Avoid introducing new comments unless requested or genuinely necessary.
+- Prefer compact code and existing patterns in `common/functions.py`, `common/DCOconfig.py`, and `common/DCOreport.py`.
+- Keep secrets and customer credentials out of tracked files.
+
+## Useful Commands
+
+```bash
+# Syntax check
+python -m py_compile src/DCO-DailyCheck.py src/OS10/OS10getinfo.py src/OS10/OS10processinfo.py
+
+# Run manually with debug logging and limited scope
+python src/DCO-DailyCheck.py --log debug --limit OS10/<hostname>
+
+# Check latest tag
+git describe --tags --abbrev=0
+```
+
+## Notes for Future Work
+
+- `config_tool.py --update` bug: add to fix list when touching configuration tooling.
+- Consider a migration path to move legacy `phy-eth` entries in existing `config_encrypted.json` to `ethernet` format (normalization currently handles both).
+- When adding new data types, update both `TEMPLATEconfig.json` and the user's `config_encrypted.json` mapping.
