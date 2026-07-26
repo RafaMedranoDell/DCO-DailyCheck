@@ -13,7 +13,7 @@ This file captures important project conventions, design decisions, and workflow
 
 ## Repository Skills and Conventions
 
-- Repository skills live under `.agents/skills/` and `.devin/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`, `update-module-readme`). Prefer using them when they match the task.
+- Repository skills live under `.agents/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`, `update-module-readme`). Prefer using them when they match the task.
 - All git commit messages, tag messages, and artifact contents should be in English.
 - Do **not** include AI attribution in commit messages.
 
