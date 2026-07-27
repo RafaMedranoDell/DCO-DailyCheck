@@ -29,7 +29,50 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 
 ---
 
-## 🛠️ 2. Guía de Administración: `config_tool.py` 
+## 2. Requisitos
+
+### 2.1 Requisitos Generales
+
+- Python 3 compatible (se recomienda el WinPython portable documentado en el repositorio).
+- Librerías: `pandas`, `requests`, `pytz` (incluidas en el entorno/portable).
+- Ejecutar el script desde el directorio `src/`.
+- Configuración inicial realizada con `python config_tool.py --init`.
+- Conectividad IP a todos los sistemas configurados.
+- Permisos de escritura en `src/files/` (JSON, CSV, logs e informes HTML).
+
+### 2.2 Requisitos del Módulo OS10
+
+- Switches Dell OS10 con RESTCONF habilitado.
+- Puerto API accesible (por defecto 443).
+- Usuario/contraseña con permisos de lectura sobre los modelos YANG:
+  - `dell-system:system`
+  - `dell-alarm:alarm-info`
+  - `dell-equipment:system`
+  - `ietf-interfaces:interfaces-state`
+- Hash del certificado TLS configurado en `config_encrypted.json` o `auto_update_certs` habilitado.
+- Lista `ports_up` en `config_encrypted.json` para evaluar el estado esperado de cada puerto.
+
+## 3. Información del Módulo OS10
+
+| Endpoint RESTCONF | JSON generado | CSV generado | Descripción |
+|---|---|---|---|
+| `dell-system:system` | — | — | Comprobación de conectividad; no se persiste. |
+| `dell-alarm:alarm-info` | `alarm-summary.json`, `event-history.json`, `active-alarms.json` | `eventHistory.csv`, `activeAlarms.csv` | Alarmas y eventos del switch. `eventHistory` solo incluye eventos de los últimos 7 días. |
+| `dell-equipment:system` | `equipment.json` | `powersuplies.csv`, `fans.csv` | Estado de unidades, fuentes de alimentación y ventiladores. |
+| `ietf-interfaces:interfaces-state` | `interfaces_state.json` | `port_status.csv` | Estado operacional de interfaces físicas Ethernet. |
+
+## 4. Contenido de los Reportes OS10
+
+| Reporte | Tabla / Sección | Contenido | Condición |
+|---|---|---|---|
+| DC | **Switches** | Resumen por instancia: Unit State, Ports, Alarms, Events | Siempre que haya datos |
+| DCI | **Power Supplies** | Estado de todas las fuentes de alimentación | Solo si alguna no está `up` |
+| DCI | **Fans** | Estado de todos los ventiladores | Solo si alguno no está `up` |
+| DCI | **Port Status** | Puertos con `Status` distinto a `Expected Status` | Solo cuando hay un mismatch |
+| DCI | **Events History** | Eventos `raised`/`cleared` de los últimos 7 días | Si hay eventos |
+| DCI | **Active Alarms** | Alarmas activas con severidad, origen y descripción | Si hay alarmas activas |
+
+## 🛠️ 5. Guía de Administración: `config_tool.py` 
 
 Esta utilidad centraliza la seguridad y los ficheros de configuración. Nunca edites a mano los archivos `.json` de configuración; utiliza siempre este script.
 
@@ -83,7 +126,7 @@ La herramienta permite integrarse sobre HTTPS asegurado contra las APIs importan
 
 ---
 
-## 🚀 3. Guía de Ejecución: `DCO-DailyCheck.py`
+## 🚀 6. Guía de Ejecución: `DCO-DailyCheck.py`
 
 Este es el script que deben programar en los CRONs o disparar de forma manual para realizar el trabajo, generar los reportes en HTML y opcionalmente recibirlos en sus bandejas de entrada.
 
