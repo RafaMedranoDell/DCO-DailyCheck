@@ -1,5 +1,7 @@
 # 📖 Manual de Uso: DCO DailyCheck Automation
 
+**Versión documentada:** v1.17.2
+
 Bienvenidos a la herramienta de Automatización de Validaciones Diarias (DailyChecks). Esta herramienta consta de dos scripts principales:
 1. **`config_tool.py`**: Utilizado para configurar y gestionar el inventario de sistemas y contraseñas.
 2. **`DCO-DailyCheck.py`**: El motor principal que extrae la información, procesa los datos y genera los reportes ejecutivos.

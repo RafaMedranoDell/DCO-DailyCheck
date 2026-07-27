@@ -42,6 +42,7 @@ This file captures important project conventions, design decisions, and workflow
    - Update `CHANGELOG` with new entries grouped under the target version.
    - Use `semver-version-detector` / `update-dco-version-changelog` skills when applicable.
 4. **Review central documentation:**
+   - Update the documented version line in `src/MANUAL.md` (e.g., `**Versión documentada:** vX.Y.Z`) to match the release version.
    - Review and update `src/MANUAL.md` to reflect any new or changed modules, API endpoints, generated JSON/CSV files, requirements, or DC/DCI report contents.
    - Remove or modify obsolete sections; keep the same module/endpoint/report structure used for existing systems.
 5. **Artifact:**
