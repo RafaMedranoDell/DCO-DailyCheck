@@ -62,7 +62,7 @@ def create_DCI(dcocfg, dcorpt):
             dcorpt.add_table("Network", "Switches", full_name, "Fans", fans, tableset="Summary2/col1")
 
         portSummary = DCOreport.csv_to_styleddf(system, instance,  "port_status", dcocfg)
-        if not portSummary.data.empty:
+        if not portSummary.data.empty and (portSummary.data['Status'] != portSummary.data['Expected Status']).any():
             portSummary = portSummary.apply(colorPortByExpectedStatus, axis=1)
             dcorpt.add_table("Network", "Switches", full_name, "Port Status", portSummary, tableset="Summary2")
 

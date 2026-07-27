@@ -1,5 +1,6 @@
 import logging
 import re
+from datetime import datetime, timedelta
 import pandas as pd
 import numpy as np
 import common.functions as fn
@@ -45,6 +46,10 @@ def process_event_history(data, system, instance, dcocfg):
     event_list = event_list.reindex(columns=selected_columns.keys())
     event_list = event_list.rename(columns=selected_columns)
     event_list["Severity"] = event_list["Severity"].str.title()
+
+    # Show only events from the last 7 days
+    seven_days_ago = datetime.utcnow() - timedelta(days=7)
+    event_list = fn.filter_by_time(event_list, "Date", fn.DCO_DATETIME_FMT, seven_days_ago)
 
     dcocfg.save_dataframe_to_csv(event_list, system, instance, "eventHistory")
     severity_counts = event_list['Severity'].value_counts().reset_index()
@@ -225,16 +230,23 @@ def proccess_info(dcocfg):
         logger.info(f'{system}: processing info from "{instance}"')
 
         # Hardware status
+        logger.info(f'{system}/{instance}: Processing equipment/environment')
         unit_state = fn.process_if_not_empty(process_unit_state, system, instance, "equipment", dcocfg)
+        logger.info(f'{system}/{instance}: Processing power supplies')
         fn.process_if_not_empty(process_power_supplies, system, instance, "equipment", dcocfg)
+        logger.info(f'{system}/{instance}: Processing fans')
         fn.process_if_not_empty(process_fans, system, instance, "equipment", dcocfg)
 
         # Alarms
+        logger.info(f'{system}/{instance}: Processing alarm summary')
         alarm_summary_status = fn.process_if_not_empty(process_alarm_summary, system, instance, "alarm-summary", dcocfg)
+        logger.info(f'{system}/{instance}: Processing event history')
         event_history_status = fn.process_if_not_empty(process_event_history, system, instance, "event-history", dcocfg)
+        logger.info(f'{system}/{instance}: Processing active alarms')
         fn.process_if_not_empty(process_active_alarms, system, instance, "active-alarms", dcocfg)
 
         # Ports
+        logger.info(f'{system}/{instance}: Processing interfaces state')
         ports_status = fn.process_if_not_empty(process_ports, system, instance, "interfaces-state", dcocfg)
 
         instance_summary = [

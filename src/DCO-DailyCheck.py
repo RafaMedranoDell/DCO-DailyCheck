@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.17.1"
+__version__ = "1.17.2"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -70,6 +70,9 @@ CHANGELOG = [
     ("",       "OS10",     "Renamed OS10 alert references to alarms for terminology consistency"),
     ("1.17.1", "OS10",     "Fixed process_fans crash when power-supply has no fan-info"),
     ("",       "OS10",     "Use ietf-interfaces:interfaces-state for OS10 port status with ethernetX/Y/Z naming and descriptions"),
+    ("1.17.2", "OS10",     "Show Port Status DCI table only when a port status differs from expected"),
+    ("",       "OS10",     "Filter OS10 Event History to the last 7 days"),
+    ("",       "OS10",     "Add step-by-step INFO logging in OS10processinfo"),
 ]
 
 # Get the logger for this module
