@@ -73,6 +73,7 @@ CHANGELOG = [
     ("1.17.2", "OS10",     "Show Port Status DCI table only when a port status differs from expected"),
     ("",       "OS10",     "Filter OS10 Event History to the last 7 days"),
     ("",       "OS10",     "Add step-by-step INFO logging in OS10processinfo"),
+    ("",       "REPORTS",  "Change PASTEL_ORANGE text color from near-black to dark orange #a04000"),
 ]
 
 # Get the logger for this module

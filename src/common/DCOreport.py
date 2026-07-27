@@ -27,7 +27,7 @@ PASTEL_GREEN  = 'background-color: #b3e6b3; color: #2d6a2d'
 YELLOW        = 'background-color: #fff3b3; color: #806600'
 PASTEL_YELLOW = 'background-color: #fff2b3; color: #7a7a00'
 PASTEL_BLUE   = 'background-color: #85c1e9; color: #ffffff'
-PASTEL_ORANGE = 'background-color: #fad5a5; color: #101010'
+PASTEL_ORANGE = 'background-color: #fad5a5; color: #a04000'
 
 # Color arrays for rating
 COLORS_GYOR = [PASTEL_GREEN, PASTEL_YELLOW, PASTEL_ORANGE, PASTEL_RED]
