@@ -69,9 +69,11 @@ Aparece solo si alguna fuente de alimentación no está levantada. Cuando aparec
 
 Aparece solo si algún ventilador no está levantado. Cuando aparece, muestra todos los ventiladores, tanto los de las fuentes como los de los fan-trays.
 
-### 3. Port Status
+### 3. Port Status (condicional)
 
-Muestra los puertos del switch. Un puerto se considera `Up` cuando:
+Aparece solo cuando algún puerto tiene un estado real distinto al esperado.
+
+Cuando aparece, muestra los puertos del switch. Un puerto se considera `Up` cuando:
 
 - está presente,
 - su estado operacional es `up`,
@@ -88,7 +90,7 @@ La tabla no muestra los puertos que están `Down` y se espera que estén `Down`,
 
 ### 4. Events History
 
-Muestra el historial de eventos del switch, incluyendo eventos elevados y borrados. Se excluyen los eventos sin estado. Cada evento tiene severidad, fecha y descripción.
+Muestra el historial de eventos de los últimos 7 días, incluyendo eventos elevados y borrados. Se excluyen los eventos sin estado. Cada evento tiene severidad, fecha y descripción.
 
 ### 5. Active Alarms
 
@@ -100,8 +102,8 @@ Muestra la lista completa de alarmas activas en el switch, con severidad, origen
 | --- | --- | --- |
 | **Power Supplies** | Solo si alguna fuente no está levantada | Estado de todas las fuentes de alimentación |
 | **Fans** | Solo si algún ventilador no está levantado | Estado de todos los ventiladores |
-| **Port Status** | Siempre (si hay puertos configurados) | Estado real y esperado de los puertos relevantes |
-| **Events History** | Si hay eventos | Eventos elevados y borrados del switch |
+| **Port Status** | Solo cuando algún puerto tiene un estado distinto al esperado | Estado real y esperado de los puertos relevantes |
+| **Events History** | Si hay eventos de los últimos 7 días | Eventos elevados y borrados del switch |
 | **Active Alarms** | Si hay alarmas activas | Lista completa de alarmas activas |
 
 ---
