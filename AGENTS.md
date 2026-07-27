@@ -41,11 +41,14 @@ This file captures important project conventions, design decisions, and workflow
    - Version lives in `src/DCO-DailyCheck.py` (`__version__` and `CHANGELOG`).
    - Update `CHANGELOG` with new entries grouped under the target version.
    - Use `semver-version-detector` / `update-dco-version-changelog` skills when applicable.
-4. **Artifact:**
+4. **Review central documentation:**
+   - Review and update `src/MANUAL.md` to reflect any new or changed modules, API endpoints, generated JSON/CSV files, requirements, or DC/DCI report contents.
+   - Remove or modify obsolete sections; keep the same module/endpoint/report structure used for existing systems.
+5. **Artifact:**
    - Create or update a Markdown artifact in `src/files/artifacts/` named `vX.Y.Z-descriptive-slug.md`.
    - Use `# MISSION:` for implemented changes or `# PROPOSED PLAN:` for architectural plans.
    - Required sections: Objective / Mission, Analysis / Background, Implementation Details, Modules / Files Updated, Impact and Benefits, Verification, Branch.
-5. **Commit, merge and tag:**
+6. **Commit, merge and tag:**
    - Stage only tracked/relevant files (`config_encrypted.json` is gitignored and should not be committed).
    - Commit with a Conventional Commit message in English.
    - Push the feature branch.

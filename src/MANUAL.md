@@ -52,7 +52,11 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 - Hash del certificado TLS configurado en `config_encrypted.json` o `auto_update_certs` habilitado.
 - Lista `ports_up` en `config_encrypted.json` para evaluar el estado esperado de cada puerto.
 
-## 3. Información del Módulo OS10
+## 3. Módulos
+
+### 3.1 Módulo OS10
+
+#### 3.1.1 Endpoints y ficheros generados
 
 | Endpoint RESTCONF | JSON generado | CSV generado | Descripción |
 |---|---|---|---|
@@ -61,7 +65,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 | `dell-equipment:system` | `equipment.json` | `powersuplies.csv`, `fans.csv` | Estado de unidades, fuentes de alimentación y ventiladores. |
 | `ietf-interfaces:interfaces-state` | `interfaces_state.json` | `port_status.csv` | Estado operacional de interfaces físicas Ethernet. |
 
-## 4. Contenido de los Reportes OS10
+#### 3.1.2 Contenido de los reportes
 
 | Reporte | Tabla / Sección | Contenido | Condición |
 |---|---|---|---|
@@ -72,7 +76,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 | DCI | **Events History** | Eventos `raised`/`cleared` de los últimos 7 días | Si hay eventos |
 | DCI | **Active Alarms** | Alarmas activas con severidad, origen y descripción | Si hay alarmas activas |
 
-## 🛠️ 5. Guía de Administración: `config_tool.py` 
+## 🛠️ 4. Guía de Administración: `config_tool.py` 
 
 Esta utilidad centraliza la seguridad y los ficheros de configuración. Nunca edites a mano los archivos `.json` de configuración; utiliza siempre este script.
 
@@ -126,7 +130,7 @@ La herramienta permite integrarse sobre HTTPS asegurado contra las APIs importan
 
 ---
 
-## 🚀 6. Guía de Ejecución: `DCO-DailyCheck.py`
+## 🚀 5. Guía de Ejecución: `DCO-DailyCheck.py`
 
 Este es el script que deben programar en los CRONs o disparar de forma manual para realizar el trabajo, generar los reportes en HTML y opcionalmente recibirlos en sus bandejas de entrada.
 
