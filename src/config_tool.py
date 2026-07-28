@@ -288,7 +288,7 @@ def modify_instance(cfg, sys_instance):
         if changed_user:
             instance["username"] = new_username
         
-        set_password(system_name, instance)
+        set_password(system_name, instance, keep_current=True)
 
         # Handle OS10 ports_up modification
         if system_name == "OS10":
@@ -302,9 +302,12 @@ def modify_instance(cfg, sys_instance):
         print(f'{sys_instance} not found in the configuration.')
         return False
 
-def set_password(system_name, instance):
+def set_password(system_name, instance, keep_current=False):
     pm = PasswordManager()
-    passwd = getpass.getpass(f'Set password for {instance["username"]} in {system_name}/{instance["hostname"]}: ')
+    hint = " (press Enter to keep current)" if keep_current else ""
+    passwd = getpass.getpass(f'Set password for {instance["username"]} in {system_name}/{instance["hostname"]}{hint}: ')
+    if keep_current and passwd == "":
+        return
     instance["encrypted_password"] = pm.encrypt_password(passwd)
 
 def remove_instance(cfg, sys_instance):
