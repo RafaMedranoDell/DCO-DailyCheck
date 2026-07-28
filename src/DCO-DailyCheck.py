@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.17.2"
+__version__ = "1.18.0"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -74,6 +74,9 @@ CHANGELOG = [
     ("",       "OS10",     "Filter OS10 Event History to the last 7 days"),
     ("",       "OS10",     "Add step-by-step INFO logging in OS10processinfo"),
     ("",       "REPORTS",  "Change PASTEL_ORANGE text color from near-black to dark orange #a04000"),
+    ("1.18.0", "CONFIG",   "Extend config_tool.py --modify to edit OS10 ports_up interactively"),
+    ("",       "CONFIG",   "Validate and normalize OS10 port names to ethernetX/Y/Z during configuration"),
+    ("",       "OS10",     "Reuse common normalize_os10_port_name in OS10processinfo for consistent port handling"),
 ]
 
 # Get the logger for this module

@@ -1,6 +1,6 @@
 # 📖 Manual de Uso: DCO DailyCheck Automation
 
-**Versión documentada:** v1.17.2
+**Versión documentada:** v1.18.0
 
 Bienvenidos a la herramienta de Automatización de Validaciones Diarias (DailyChecks). Esta herramienta consta de dos scripts principales:
 1. **`config_tool.py`**: Utilizado para configurar y gestionar el inventario de sistemas y contraseñas.
@@ -111,6 +111,10 @@ Puedes añadir múltiples sistemas gestionando sus credenciales de manera encrip
 *   **Modificar credenciales o el Alias** de un sistema existente:
     ```bash
     python src/config_tool.py --modify IDRAC/192.168.1.15
+    ```
+*   **Modificar los puertos esperados de un switch OS10** (`ports_up`). El comando muestra un menú interactivo para añadir, eliminar o editar la lista de puertos:
+    ```bash
+    python src/config_tool.py --modify OS10/172.28.1.102
     ```
 *   **Eliminar un sistema**:
     ```bash

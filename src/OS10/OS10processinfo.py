@@ -1,5 +1,4 @@
 import logging
-import re
 from datetime import datetime, timedelta
 import pandas as pd
 import numpy as np
@@ -138,22 +137,6 @@ def process_ports(data, system, instance, dcocfg):
     if not expected_up:
         return "n/a"
 
-    def _normalize_port_name(name):
-        """Normalize any OS10 port name to the canonical ethernet1/1/X form.
-
-        Accepts inputs such as:
-          - ethernet1/1/1, eth 1/1/1, Eth 1/1/1
-          - phy-eth1/1/1
-          - ethernet1/1/24:1 (sub-port suffix is stripped to use the base port)
-        """
-        name = name.strip().lower()
-        name = re.sub(r"\s+", "", name)
-        name = re.sub(r"^phy-eth", "ethernet", name)
-        name = re.sub(r"^eth(ernet)?", "ethernet", name)
-        if ":" in name:
-            name = name.split(":")[0]
-        return name
-
     def _port_sort_key(name):
         """Sort port names numerically by slot/port (e.g. 1/1/10 after 1/1/9)."""
         parts = name.replace("ethernet", "").split("/")
@@ -163,10 +146,12 @@ def process_ports(data, system, instance, dcocfg):
     interfaces = pd.DataFrame(data.get("interface", []))
     # Keep only physical Ethernet interfaces (exclude VLAN, LAG, etc.)
     interfaces = interfaces[interfaces["type"] == "iana-if-type:ethernetCsmacd"].copy()
-    interfaces["port_name"] = interfaces["name"].apply(_normalize_port_name)
+    interfaces["port_name"] = interfaces["name"].apply(fn.normalize_os10_port_name)
+    interfaces = interfaces.dropna(subset=["port_name"])
 
     # Normalize expected-up list to the same naming convention
-    expected_up_norm = {_normalize_port_name(n) for n in expected_up}
+    expected_up_norm = {fn.normalize_os10_port_name(n) for n in expected_up}
+    expected_up_norm.discard(None)
 
     # Determine the set of all base ports present in interfaces-state plus any
     # expected ports that may not appear in the JSON (treat missing as down).
