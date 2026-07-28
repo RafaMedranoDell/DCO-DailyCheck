@@ -69,6 +69,7 @@ This file captures important project conventions, design decisions, and workflow
 - `src/TEMPLATEconfig.json`: Tracked template. New file mappings and instance info examples go here.
 - `src/config_encrypted.json`: Real per-environment configuration, gitignored. It is generated/updated from `TEMPLATEconfig.json`.
 - **Known issue:** `config_tool.py --update` does **not** propagate changed values for existing scalar keys or lists (it only adds/removes keys). Until fixed, update `config_encrypted.json` manually or delete and regenerate from the template.
+- **Interactive `--modify` prompts:** Preserve existing values when the user presses Enter. For example, `set_password()` accepts a `keep_current` flag so that an empty password input in `--modify` does not overwrite the stored `encrypted_password`.
 - `src/config_encrypted.json` must keep the mapping `interfaces-state -> interfaces_state.json` for OS10 port status.
 
 ## OS10 Module Conventions
@@ -82,6 +83,7 @@ This file captures important project conventions, design decisions, and workflow
 - **Breakout sub-ports:** Names like `ethernetX/Y/Z:N` are mapped to the base port `ethernetX/Y/Z`; the base port is considered up if any sub-interface is `oper-status == up`.
 - **Output CSV (`port_status.csv`) columns:** `Port name`, `Description`, `Status`, `Expected Status`.
 - **Port ordering:** Numeric by slot/port (`1/1/9` before `1/1/10`, `1/1/24` after `1/1/8`).
+- **Shared helpers:** Port name normalization and sorting are centralized in `common/functions.py` as `normalize_os10_port_name()` and `os10_port_sort_key()`. Import them from `common.functions` instead of duplicating the logic in `OS10processinfo.py` or `config_tool.py`.
 - **Filtering:** Only `iana-if-type:ethernetCsmacd` interfaces are processed; VLANs (`l2vlan`) and LAGs (`ieee8023adLag`) are ignored.
 
 ### Files
