@@ -8,6 +8,7 @@ import logging
 import os
 import pandas as pd
 import pytz
+import re
 import tempfile
 import time
 import socket
@@ -37,6 +38,39 @@ def as_bool(value):
     if isinstance(value, str):
         return value.strip().lower() in {"true", "1", "yes", "y"}
     return False
+
+
+def normalize_os10_port_name(name):
+    """Normalize an OS10 port name to the canonical ethernetX/Y/Z form.
+
+    Accepts inputs such as:
+      - ethernet1/1/1, eth 1/1/1, Eth 1/1/1
+      - phy-eth1/1/1
+      - ethernet1/1/24:1 (sub-port suffix is stripped to use the base port)
+
+    Returns the canonical name, or None if the input does not match an
+    acceptable OS10 port format.
+    """
+    if not isinstance(name, str):
+        return None
+    norm = name.strip().lower()
+    norm = re.sub(r"\s+", "", norm)
+    norm = re.sub(r"^phy-eth", "ethernet", norm)
+    norm = re.sub(r"^eth(ernet)?", "ethernet", norm)
+    if ":" in norm:
+        norm = norm.split(":")[0]
+    if re.fullmatch(r"ethernet\d+/\d+/\d+", norm):
+        return norm
+    return None
+
+
+def os10_port_sort_key(name):
+    """Return a sort key for OS10 port names based on numeric slot/port.
+
+    Handles both canonical `ethernetX/Y/Z` and legacy `phy-ethX/Y/Z` forms
+    without requiring normalization.
+    """
+    return tuple(int(n) for n in re.findall(r"\d+", name))
 
 
 def prompt_bool(key, current):

@@ -7,7 +7,7 @@ import pathlib
 import sys
 
 from common.password_manager import PasswordManager
-from common.functions import get_certificate_fingerprint, save_cfg, as_bool, prompt_bool
+from common.functions import get_certificate_fingerprint, save_cfg, as_bool, prompt_bool, normalize_os10_port_name, os10_port_sort_key
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Configuration management tool')
@@ -33,7 +33,7 @@ def parse_args():
     remove_arg = instance_group.add_argument('--remove', type=str, metavar='INSTANCE',
                                            help='Remove an instance')
     modify_arg = instance_group.add_argument('--modify', type=str, metavar='INSTANCE',
-                                             help='Modify the username or password of an instance')
+                                             help='Modify an instance (alias, username, password; OS10 ports_up)')
     getcerts_arg = instance_group.add_argument('--certs', choices=["get", "update", "check"],
                                              help='Retrieve the certificate signature of each instance')
 
@@ -168,6 +168,111 @@ def ask_new_value(item_name, current_value):
         print("Exiting without changes!")
         sys.exit(0)
 
+def ask_port_name(prompt):
+    while True:
+        new_value, changed = ask_new_value(prompt, "")
+        if not changed or new_value == "":
+            return ""
+        canonical = normalize_os10_port_name(new_value)
+        if canonical is None:
+            print("Invalid port. Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z")
+            continue
+        return canonical
+
+
+def ask_port_index(ports, action):
+    try:
+        idx_str = input(f"Enter number of the port to {action} (Enter to cancel): ").strip()
+    except KeyboardInterrupt:
+        print("Exiting without changes!")
+        sys.exit(0)
+    if idx_str == "":
+        return None
+    if not idx_str.isdigit():
+        print("Invalid input. Please enter a number.")
+        return None
+    idx = int(idx_str) - 1
+    if idx < 0 or idx >= len(ports):
+        print(f"Invalid number. Must be between 1 and {len(ports)}.")
+        return None
+    return idx
+
+
+def replace_ports_list():
+    print("Enter new ports (one per line, blank line to finish):")
+    new_ports = []
+    ignored = []
+    try:
+        while True:
+            line = input("  ").strip()
+            if line == "":
+                break
+            canonical = normalize_os10_port_name(line)
+            if canonical is None:
+                ignored.append(line)
+            else:
+                new_ports.append(canonical)
+    except KeyboardInterrupt:
+        print("Exiting without changes!")
+        sys.exit(0)
+    if ignored:
+        print(f"Ignored invalid entries: {', '.join(ignored)}")
+    if not new_ports:
+        print("No valid ports entered, keeping current list.")
+    return new_ports
+
+
+def modify_ports_up(current_ports):
+    ports = sorted(
+        {p for p in (normalize_os10_port_name(x) for x in current_ports if isinstance(x, str)) if p is not None},
+        key=os10_port_sort_key
+    )
+    while True:
+        print("Current ports_up:")
+        if ports:
+            for i, p in enumerate(ports, 1):
+                print(f"  {i}. {p}")
+        else:
+            print("  (empty)")
+        try:
+            action = input("Choose action: (r)eplace, (a)dd, (d)elete, (e)dit, Enter to keep: ").strip().lower()
+        except KeyboardInterrupt:
+            print("Exiting without changes!")
+            sys.exit(0)
+        if action == "":
+            return ports
+        if action == "r":
+            new_ports = replace_ports_list()
+            if new_ports:
+                ports = sorted(set(new_ports), key=os10_port_sort_key)
+        elif action == "a":
+            print("\nOS10 ports_up editor")
+            print("  Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z  -> stored as ethernetX/Y/Z")
+            print("  Sub-ports (:N) are normalized to the base port\n")
+            new_port = ask_port_name("new port to add")
+            if new_port:
+                ports = sorted(set(ports + [new_port]), key=os10_port_sort_key)
+        elif action == "d":
+            if not ports:
+                print("List is empty.")
+                continue
+            idx = ask_port_index(ports, "delete")
+            if idx is not None:
+                ports = sorted(set(ports[:idx] + ports[idx+1:]), key=os10_port_sort_key)
+        elif action == "e":
+            if not ports:
+                print("List is empty.")
+                continue
+            idx = ask_port_index(ports, "edit")
+            if idx is not None:
+                new_port = ask_port_name("new value for the port")
+                if new_port:
+                    ports[idx] = new_port
+                    ports = sorted(set(ports), key=os10_port_sort_key)
+        else:
+            print("Invalid option. Please choose r, a, d, e or Enter.")
+
+
 def modify_instance(cfg, sys_instance):
     system_name, instance_name = validate_sys_instance(sys_instance)
 
@@ -183,15 +288,26 @@ def modify_instance(cfg, sys_instance):
         if changed_user:
             instance["username"] = new_username
         
-        set_password(system_name, instance)
+        set_password(system_name, instance, keep_current=True)
+
+        # Handle OS10 ports_up modification
+        if system_name == "OS10":
+            info = instance.setdefault("info", {})
+            if "ports_up" not in info or not isinstance(info["ports_up"], list):
+                info["ports_up"] = []
+            info["ports_up"] = modify_ports_up(info["ports_up"])
+
         return True
     else:
         print(f'{sys_instance} not found in the configuration.')
         return False
 
-def set_password(system_name, instance):
+def set_password(system_name, instance, keep_current=False):
     pm = PasswordManager()
-    passwd = getpass.getpass(f'Set password for {instance["username"]} in {system_name}/{instance["hostname"]}: ')
+    hint = " (press Enter to keep current)" if keep_current else ""
+    passwd = getpass.getpass(f'Set password for {instance["username"]} in {system_name}/{instance["hostname"]}{hint}: ')
+    if keep_current and passwd == "":
+        return
     instance["encrypted_password"] = pm.encrypt_password(passwd)
 
 def remove_instance(cfg, sys_instance):
