@@ -108,7 +108,7 @@ Puedes añadir múltiples sistemas gestionando sus credenciales de manera encrip
     python src/config_tool.py --add IDRAC/192.168.1.15
     python src/config_tool.py --add DD/dd01.mipais.local
     ```
-*   **Modificar credenciales o el Alias** de un sistema existente:
+*   **Modificar credenciales o el Alias** de un sistema existente. En la contraseña, pulsar `Enter` sin escribir nada conserva la actual:
     ```bash
     python src/config_tool.py --modify IDRAC/192.168.1.15
     ```

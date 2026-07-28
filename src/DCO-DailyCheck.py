@@ -76,6 +76,7 @@ CHANGELOG = [
     ("",       "REPORTS",  "Change PASTEL_ORANGE text color from near-black to dark orange #a04000"),
     ("1.18.0", "CONFIG",   "Extend config_tool.py --modify to edit OS10 ports_up interactively"),
     ("",       "CONFIG",   "Validate, normalize, sort and show accepted-format hints for OS10 ports_up"),
+    ("",       "CONFIG",   "Preserve existing password in config_tool.py --modify when the password prompt is left empty"),
     ("",       "OS10",     "Reuse common normalize_os10_port_name and os10_port_sort_key in OS10processinfo"),
 ]
 
