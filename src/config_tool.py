@@ -7,7 +7,7 @@ import pathlib
 import sys
 
 from common.password_manager import PasswordManager
-from common.functions import get_certificate_fingerprint, save_cfg, as_bool, prompt_bool, normalize_os10_port_name
+from common.functions import get_certificate_fingerprint, save_cfg, as_bool, prompt_bool, normalize_os10_port_name, os10_port_sort_key
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Configuration management tool')
@@ -169,14 +169,13 @@ def ask_new_value(item_name, current_value):
         sys.exit(0)
 
 def ask_port_name(prompt):
-    print("Accepted formats: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z. Sub-ports (:N) are normalized to the base port.")
     while True:
         new_value, changed = ask_new_value(prompt, "")
         if not changed or new_value == "":
             return ""
         canonical = normalize_os10_port_name(new_value)
         if canonical is None:
-            print("Invalid port name. Please use one of the accepted formats.")
+            print("Invalid port. Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z")
             continue
         return canonical
 
@@ -200,8 +199,7 @@ def ask_port_index(ports, action):
 
 
 def replace_ports_list():
-    print("Enter new ports one per line. A blank line finishes:")
-    print("Accepted formats: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z. Sub-ports (:N) are normalized to the base port.")
+    print("Enter new ports (one per line, blank line to finish):")
     new_ports = []
     ignored = []
     try:
@@ -225,16 +223,19 @@ def replace_ports_list():
 
 
 def modify_ports_up(current_ports):
-    ports = list(current_ports)
+    ports = sorted(
+        {p for p in (normalize_os10_port_name(x) for x in current_ports if isinstance(x, str)) if p is not None},
+        key=os10_port_sort_key
+    )
     while True:
-        print("\nCurrent ports_up:")
+        print("Current ports_up:")
         if ports:
             for i, p in enumerate(ports, 1):
                 print(f"  {i}. {p}")
         else:
             print("  (empty)")
         try:
-            action = input("\nChoose action: (r)eplace, (a)dd, (d)elete, (e)dit, Enter to keep: ").strip().lower()
+            action = input("Choose action: (r)eplace, (a)dd, (d)elete, (e)dit, Enter to keep: ").strip().lower()
         except KeyboardInterrupt:
             print("Exiting without changes!")
             sys.exit(0)
@@ -243,18 +244,21 @@ def modify_ports_up(current_ports):
         if action == "r":
             new_ports = replace_ports_list()
             if new_ports:
-                ports = new_ports
+                ports = sorted(set(new_ports), key=os10_port_sort_key)
         elif action == "a":
+            print("\nOS10 ports_up editor")
+            print("  Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z  -> stored as ethernetX/Y/Z")
+            print("  Sub-ports (:N) are normalized to the base port\n")
             new_port = ask_port_name("new port to add")
             if new_port:
-                ports.append(new_port)
+                ports = sorted(set(ports + [new_port]), key=os10_port_sort_key)
         elif action == "d":
             if not ports:
                 print("List is empty.")
                 continue
             idx = ask_port_index(ports, "delete")
             if idx is not None:
-                ports.pop(idx)
+                ports = sorted(set(ports[:idx] + ports[idx+1:]), key=os10_port_sort_key)
         elif action == "e":
             if not ports:
                 print("List is empty.")
@@ -264,6 +268,7 @@ def modify_ports_up(current_ports):
                 new_port = ask_port_name("new value for the port")
                 if new_port:
                     ports[idx] = new_port
+                    ports = sorted(set(ports), key=os10_port_sort_key)
         else:
             print("Invalid option. Please choose r, a, d, e or Enter.")
 

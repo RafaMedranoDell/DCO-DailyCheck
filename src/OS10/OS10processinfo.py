@@ -137,11 +137,6 @@ def process_ports(data, system, instance, dcocfg):
     if not expected_up:
         return "n/a"
 
-    def _port_sort_key(name):
-        """Sort port names numerically by slot/port (e.g. 1/1/10 after 1/1/9)."""
-        parts = name.replace("ethernet", "").split("/")
-        return tuple(int(p) for p in parts if p)
-
     # Build a DataFrame from the ietf-interfaces:interfaces-state response
     interfaces = pd.DataFrame(data.get("interface", []))
     # Keep only physical Ethernet interfaces (exclude VLAN, LAG, etc.)
@@ -155,7 +150,7 @@ def process_ports(data, system, instance, dcocfg):
 
     # Determine the set of all base ports present in interfaces-state plus any
     # expected ports that may not appear in the JSON (treat missing as down).
-    all_port_names = sorted(set(interfaces["port_name"]).union(expected_up_norm), key=_port_sort_key)
+    all_port_names = sorted(set(interfaces["port_name"]).union(expected_up_norm), key=fn.os10_port_sort_key)
 
     # Group sub-interfaces (e.g. breakout 24:1, 24:2) by base port. A base port
     # is considered up if any of its sub-interfaces is oper-status == up.

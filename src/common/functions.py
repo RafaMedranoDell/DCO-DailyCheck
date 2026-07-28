@@ -64,6 +64,15 @@ def normalize_os10_port_name(name):
     return None
 
 
+def os10_port_sort_key(name):
+    """Return a sort key for OS10 port names based on numeric slot/port.
+
+    Handles both canonical `ethernetX/Y/Z` and legacy `phy-ethX/Y/Z` forms
+    without requiring normalization.
+    """
+    return tuple(int(n) for n in re.findall(r"\d+", name))
+
+
 def prompt_bool(key, current):
     """Prompt user for a boolean value with current default and validation.
     Displays: `Enter <key> [<current>] (True/False): `

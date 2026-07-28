@@ -39,6 +39,7 @@ El módulo se conecta a cada switch configurado y consulta cuatro fuentes de dat
   - `phy-eth1/1/1` (formato antiguo, mantenido por compatibilidad)
 - **Breakout**: los sub-puertos `ethernet1/1/24:1` se agrupan bajo el puerto base `ethernet1/1/24`.
 - **Filtrado**: se ignoran VLANs (`l2vlan`), LAGs (`ieee8023adLag`) y otros tipos de interfaz; solo se procesan las físicas (`iana-if-type:ethernetCsmacd`).
+- **Configuración de `ports_up`**: usa `python src/config_tool.py --modify OS10/<hostname>`. El menú interactivo valida y normaliza los nombres a `ethernetX/Y/Z`.
 
 ---
 

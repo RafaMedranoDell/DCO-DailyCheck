@@ -112,7 +112,7 @@ Puedes añadir múltiples sistemas gestionando sus credenciales de manera encrip
     ```bash
     python src/config_tool.py --modify IDRAC/192.168.1.15
     ```
-*   **Modificar los puertos esperados de un switch OS10** (`ports_up`). El comando muestra un menú interactivo para añadir, eliminar o editar la lista de puertos:
+*   **Modificar los puertos esperados de un switch OS10** (`ports_up`). El comando muestra un menú interactivo para añadir, eliminar o editar la lista de puertos. Acepta `ethernetX/Y/Z`, `Eth X/Y/Z`, `eth X/Y/Z` y `phy-ethX/Y/Z`; todos se normalizan a `ethernetX/Y/Z`:
     ```bash
     python src/config_tool.py --modify OS10/172.28.1.102
     ```
