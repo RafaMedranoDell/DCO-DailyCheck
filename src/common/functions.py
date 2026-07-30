@@ -83,12 +83,17 @@ def normalize_sonicwall_port_name(name):
       - MGMT(MGMT)    -> MGMT
       - U0(WAN)       -> U0
       -  x1 (lan)     -> X1
-    Returns None for non-string inputs.
+    Returns None for non-string inputs or for strings that do not match a
+    valid SonicWall interface identifier: X<n>, U<n> or MGMT.
     """
     if not isinstance(name, str):
         return None
     base = name.split("(", 1)[0].strip().upper()
-    return base if base else None
+    if not base:
+        return None
+    if re.fullmatch(r"([XU]\d+|MGMT)", base):
+        return base
+    return None
 
 
 def sonicwall_port_sort_key(name):

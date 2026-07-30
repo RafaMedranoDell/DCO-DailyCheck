@@ -7,7 +7,28 @@ import pathlib
 import sys
 
 from common.password_manager import PasswordManager
-from common.functions import get_certificate_fingerprint, save_cfg, as_bool, prompt_bool, normalize_os10_port_name, os10_port_sort_key
+from common.functions import (
+    get_certificate_fingerprint, save_cfg, as_bool, prompt_bool,
+    normalize_os10_port_name, os10_port_sort_key,
+    normalize_sonicwall_port_name, sonicwall_port_sort_key,
+)
+
+PORT_EDITORS = {
+    "OS10": {
+        "normalizer": normalize_os10_port_name,
+        "sort_key": os10_port_sort_key,
+        "name": "OS10",
+        "accepted_hint": "Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z  -> stored as ethernetX/Y/Z",
+        "sub_port_hint": "Sub-ports (:N) are normalized to the base port",
+    },
+    "FW-SONICWALL": {
+        "normalizer": normalize_sonicwall_port_name,
+        "sort_key": sonicwall_port_sort_key,
+        "name": "FW-SONICWALL",
+        "accepted_hint": "Accepted: X0(LAN), X1, U0(WAN), MGMT(MGMT)  -> stored as base name (X0, X1, U0, MGMT)",
+        "sub_port_hint": "",
+    },
+}
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Configuration management tool')
@@ -33,7 +54,7 @@ def parse_args():
     remove_arg = instance_group.add_argument('--remove', type=str, metavar='INSTANCE',
                                            help='Remove an instance')
     modify_arg = instance_group.add_argument('--modify', type=str, metavar='INSTANCE',
-                                             help='Modify an instance (alias, username, password; OS10 ports_up)')
+                                             help='Modify an instance (alias, username, password; OS10 / FW-SONICWALL ports_up)')
     getcerts_arg = instance_group.add_argument('--certs', choices=["get", "update", "check"],
                                              help='Retrieve the certificate signature of each instance')
 
@@ -168,14 +189,14 @@ def ask_new_value(item_name, current_value):
         print("Exiting without changes!")
         sys.exit(0)
 
-def ask_port_name(prompt):
+def ask_port_name(prompt, normalizer, accepted_hint):
     while True:
         new_value, changed = ask_new_value(prompt, "")
         if not changed or new_value == "":
             return ""
-        canonical = normalize_os10_port_name(new_value)
+        canonical = normalizer(new_value)
         if canonical is None:
-            print("Invalid port. Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z")
+            print(f"Invalid port. {accepted_hint}")
             continue
         return canonical
 
@@ -198,8 +219,9 @@ def ask_port_index(ports, action):
     return idx
 
 
-def replace_ports_list():
+def replace_ports_list(normalizer, accepted_hint):
     print("Enter new ports (one per line, blank line to finish):")
+    print(f"  {accepted_hint}")
     new_ports = []
     ignored = []
     try:
@@ -207,7 +229,7 @@ def replace_ports_list():
             line = input("  ").strip()
             if line == "":
                 break
-            canonical = normalize_os10_port_name(line)
+            canonical = normalizer(line)
             if canonical is None:
                 ignored.append(line)
             else:
@@ -222,10 +244,19 @@ def replace_ports_list():
     return new_ports
 
 
-def modify_ports_up(current_ports):
+def modify_ports_up(current_ports, system_name="OS10"):
+    editor = PORT_EDITORS.get(system_name)
+    if editor is None:
+        return current_ports
+
+    normalizer = editor["normalizer"]
+    sort_key = editor["sort_key"]
+    accepted_hint = editor["accepted_hint"]
+    sub_port_hint = editor["sub_port_hint"]
+
     ports = sorted(
-        {p for p in (normalize_os10_port_name(x) for x in current_ports if isinstance(x, str)) if p is not None},
-        key=os10_port_sort_key
+        {p for p in (normalizer(x) for x in current_ports if isinstance(x, str)) if p is not None},
+        key=sort_key,
     )
     while True:
         print("Current ports_up:")
@@ -242,33 +273,36 @@ def modify_ports_up(current_ports):
         if action == "":
             return ports
         if action == "r":
-            new_ports = replace_ports_list()
+            new_ports = replace_ports_list(normalizer, accepted_hint)
             if new_ports:
-                ports = sorted(set(new_ports), key=os10_port_sort_key)
+                ports = sorted(set(new_ports), key=sort_key)
         elif action == "a":
-            print("\nOS10 ports_up editor")
-            print("  Accepted: ethernetX/Y/Z, Eth X/Y/Z, eth X/Y/Z, phy-ethX/Y/Z  -> stored as ethernetX/Y/Z")
-            print("  Sub-ports (:N) are normalized to the base port\n")
-            new_port = ask_port_name("new port to add")
+            print(f"\n{editor['name']} ports_up editor")
+            print(f"  {accepted_hint}")
+            if sub_port_hint:
+                print(f"  {sub_port_hint}\n")
+            else:
+                print()
+            new_port = ask_port_name("new port to add", normalizer, accepted_hint)
             if new_port:
-                ports = sorted(set(ports + [new_port]), key=os10_port_sort_key)
+                ports = sorted(set(ports + [new_port]), key=sort_key)
         elif action == "d":
             if not ports:
                 print("List is empty.")
                 continue
             idx = ask_port_index(ports, "delete")
             if idx is not None:
-                ports = sorted(set(ports[:idx] + ports[idx+1:]), key=os10_port_sort_key)
+                ports = sorted(set(ports[:idx] + ports[idx+1:]), key=sort_key)
         elif action == "e":
             if not ports:
                 print("List is empty.")
                 continue
             idx = ask_port_index(ports, "edit")
             if idx is not None:
-                new_port = ask_port_name("new value for the port")
+                new_port = ask_port_name("new value for the port", normalizer, accepted_hint)
                 if new_port:
                     ports[idx] = new_port
-                    ports = sorted(set(ports), key=os10_port_sort_key)
+                    ports = sorted(set(ports), key=sort_key)
         else:
             print("Invalid option. Please choose r, a, d, e or Enter.")
 
@@ -290,12 +324,12 @@ def modify_instance(cfg, sys_instance):
         
         set_password(system_name, instance, keep_current=True)
 
-        # Handle OS10 ports_up modification
-        if system_name == "OS10":
+        # Handle ports_up modification for systems with a port editor
+        if system_name in PORT_EDITORS:
             info = instance.setdefault("info", {})
             if "ports_up" not in info or not isinstance(info["ports_up"], list):
                 info["ports_up"] = []
-            info["ports_up"] = modify_ports_up(info["ports_up"])
+            info["ports_up"] = modify_ports_up(info["ports_up"], system_name)
 
         return True
     else:

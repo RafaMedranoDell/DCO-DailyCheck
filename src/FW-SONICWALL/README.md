@@ -143,7 +143,11 @@ Ejemplo de instancia en `config_encrypted.json` (se gestiona con `config_tool.py
 
 - `api_port`: puerto de la API SonicOS; por defecto `443`.
 - `certHash`: hash SHA-256 del certificado TLS del firewall. Se puede obtener/actualizar con `python src/config_tool.py --certs update`.
-- `info.ports_up`: lista con los nombres base de las interfaces que deben estar `up` (`X0`, `X1`, `U0`, `MGMT`, etc.). También se aceptan nombres con etiqueta (`X0(LAN)`, `X1(LAN)`); se normalizan al nombre base internamente.
+- `info.ports_up`: lista con los nombres base de las interfaces que deben estar `up`. Formatos aceptados:
+  - `X<n>` (p. ej. `X0`, `X22`) o `X0(LAN)`
+  - `U<n>` (p. ej. `U0`) o `U0(WAN)`
+  - `MGMT` o `MGMT(MGMT)`
+- `config_tool.py --modify FW-SONICWALL/<hostname>` rechazará cualquier otra cosa (`pepito`, `J34 4`, `R44`, etc.).
 
 ---
 
