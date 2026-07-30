@@ -6,7 +6,7 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 > - `getinfo`: implementado.
 > - `process`: implementado el procesamiento de puertos (`port_status.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de logs, auditoría y categorías están pendientes.
 > - `reportDC`: implementado el resumen consolidado de firewalls.
-> - `reportDCI`: pendiente.
+> - `reportDCI`: implementada la tabla de estado de puertos; logs, auditoría y categorías pendientes.
 
 ## Autenticación
 
@@ -90,15 +90,15 @@ El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instan
 
 > **Nota:** las filas de logs, auditoría y categorías muestran `n/a` hasta que se implemente su procesamiento.
 
-## Report DCI (detalle por instancia) - pendiente
+## Report DCI (detalle por instancia)
 
-Para cada cortafuegos se generarán tablas detalladas (solo si hay contenido relevante):
+Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido relevante:
 
-- **Port Status**: interfaces cuyo estado real no coincida con el esperado según `ports_up`.
-- **System Logs**: eventos recientes del sistema.
-- **Threat Logs**: eventos filtrados por categorías de amenaza.
-- **Audit Logs**: registros de auditoría.
-- **Log Categories**: categorías con contadores relevantes.
+- **Port Status** (implementado): interfaces cuyo estado real no coincida con el esperado según `ports_up`. Se colorea en rojo la fila si una interfaz esperada arriba está abajo, y en amarillo si una interfaz esperada abajo está arriba.
+- **System Logs** (pendiente): eventos recientes del sistema.
+- **Threat Logs** (pendiente): eventos filtrados por categorías de amenaza.
+- **Audit Logs** (pendiente): registros de auditoría.
+- **Log Categories** (pendiente): categorías con contadores relevantes.
 
 ---
 
