@@ -8,6 +8,17 @@ system = "FW-SONICWALL"
 
 logger = fn.get_module_logger(__name__)
 
+# Sensitive keys from the system-status endpoint that must not be written to disk
+SENSITIVE_STATUS_KEYS = {"authentication_code", "registration_code"}
+
+
+def _redact_sensitive_status(data):
+    """Remove sensitive keys from the system-status response before saving."""
+    if isinstance(data, dict):
+        for key in SENSITIVE_STATUS_KEYS:
+            data.pop(key, None)
+    return data
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 l = logging.getLogger("urllib3")
@@ -117,7 +128,8 @@ def getinfo(dcocfg, **kwargs):
         dcocfg.save_json(api.version(), system, instance, "version")
 
         logger.info(f"{system}/{instance}: Fetching system status")
-        dcocfg.save_json(api.system_status(), system, instance, "system-status")
+        system_status = _redact_sensitive_status(api.system_status())
+        dcocfg.save_json(system_status, system, instance, "system-status")
 
         logger.info(f"{system}/{instance}: Fetching interfaces status")
         dcocfg.save_json(api.interfaces_status(), system, instance, "interfaces-status")

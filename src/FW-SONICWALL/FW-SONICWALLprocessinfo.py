@@ -24,6 +24,10 @@ def process_version(data, system, instance, dcocfg):
 
 def process_system_status(data, system, instance, dcocfg):
     """Extract relevant fields from system_status.json for the system summary."""
+    # Defense in depth: ensure sensitive keys are never passed forward
+    if isinstance(data, dict):
+        for key in ("authentication_code", "registration_code"):
+            data.pop(key, None)
     return {
         "firewall_name": data.get("firewall_name", ""),
         "model": data.get("model", ""),

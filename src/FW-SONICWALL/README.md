@@ -154,4 +154,5 @@ Ejemplo de instancia en `config_encrypted.json` (se gestiona con `config_tool.py
 - La autenticación se realiza con `requests.Session()` usando `session.auth = (username, password)`; cada petición incluye la cabecera `Authorization: Basic ...`.
 - Se desactiva la verificación SSL (`verify=False`) y se valida el certificado por su hash.
 - Después de la recolección se cierra la sesión con `DELETE /api/sonicos/auth`.
+- Los campos `authentication_code` y `registration_code` devueltos por `reporting/status/system` se redactan antes de guardar `system_status.json` y antes de procesarlos, para evitar almacenar datos sensibles de licenciamiento.
 - El soporte para 2FA / bearer tokens queda fuera del alcance inicial.
