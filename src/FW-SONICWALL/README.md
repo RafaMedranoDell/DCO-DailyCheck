@@ -73,14 +73,12 @@ El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instan
 | Fila | Significado |
 | --- | --- |
 | **Firewall Name** | Nombre del firewall. |
+| **Serial Number** | Número de serie del firewall. |
 | **Model** | Modelo del dispositivo. |
 | **Firmware Version** | Versión de SonicOS. |
 | **System Time** | Hora del sistema. |
 | **Uptime** | Tiempo de actividad. |
 | **Primary WAN** | Interfaz WAN primaria. |
-| **Current Connections** | Conexiones actuales. |
-| **Max Connections** | Máximo de conexiones. |
-| **Connection Usage** | Porcentaje de uso de conexiones. |
 | **Restart Required** | Indica si se requiere reinicio (`Yes`/`No`). |
 | **Ports** | Estado de las interfaces configuradas en `ports_up`. |
 | **System Logs** | Severidad más alta de los logs del sistema. |
@@ -88,7 +86,7 @@ El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instan
 | **Audit Logs** | Severidad más alta de los logs de auditoría. |
 | **Log Categories** | Estado de las categorías de log. |
 
-> **Nota:** las filas de logs, auditoría y categorías muestran `n/a` hasta que se implemente su procesamiento.
+> **Nota:** la fila de `Threat Logs` y `Log Categories` muestran `n/a` hasta que se implemente su procesamiento.
 
 ## Report DCI (detalle por instancia)
 

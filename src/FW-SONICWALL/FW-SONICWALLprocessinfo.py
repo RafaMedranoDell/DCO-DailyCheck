@@ -281,14 +281,12 @@ def proccess_info(dcocfg):
 
         instance_summary = [
             ["Firewall Name", system_status_data.get("firewall_name", "")],
+            ["Serial Number", version_data.get("serial_number", "")],
             ["Model", model],
             ["Firmware Version", firmware],
             ["System Time", system_status_data.get("system_time", "")],
             ["Uptime", uptime],
             ["Primary WAN", system_status_data.get("primary_wan", "")],
-            ["Current Connections", system_status_data.get("current_connections", "")],
-            ["Max Connections", system_status_data.get("max_connections", "")],
-            ["Connection Usage", system_status_data.get("connection_usage", "")],
             ["Restart Required", restart_str],
             ["Ports", ports_status],
             ["System Logs", system_logs_status],
