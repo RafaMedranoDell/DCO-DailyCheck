@@ -5,7 +5,8 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 > **Estado actual:**
 > - `getinfo`: implementado.
 > - `process`: implementado el procesamiento de puertos (`port_status.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de logs, auditoría y categorías están pendientes.
-> - `reportDC` y `reportDCI`: pendientes.
+> - `reportDC`: implementado el resumen consolidado de firewalls.
+> - `reportDCI`: pendiente.
 
 ## Autenticación
 
@@ -65,17 +66,29 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 
 ---
 
-## Report DC (resumen consolidado) - pendiente
+## Report DC (resumen consolidado)
 
-El report DC mostrará una tabla llamada **Firewalls**. Cada columna será una instancia FW-SONICWALL y cada fila un aspecto del estado general.
+El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instancia FW-SONICWALL y cada fila un aspecto del estado general. Los valores de estado (`OK`, `Warning`, `Critical`, `n/a`, `Yes`/`No`) se colorean automáticamente.
 
 | Fila | Significado |
 | --- | --- |
-| **System Status** | Estado operativo del firewall (basado en `restart_required` y otras señales). |
+| **Firewall Name** | Nombre del firewall. |
+| **Model** | Modelo del dispositivo. |
+| **Firmware Version** | Versión de SonicOS. |
+| **System Time** | Hora del sistema. |
+| **Uptime** | Tiempo de actividad. |
+| **Primary WAN** | Interfaz WAN primaria. |
+| **Current Connections** | Conexiones actuales. |
+| **Max Connections** | Máximo de conexiones. |
+| **Connection Usage** | Porcentaje de uso de conexiones. |
+| **Restart Required** | Indica si se requiere reinicio (`Yes`/`No`). |
 | **Ports** | Estado de las interfaces configuradas en `ports_up`. |
 | **System Logs** | Severidad más alta de los logs del sistema. |
 | **Threat Logs** | Presencia de eventos clasificados como amenaza. |
 | **Audit Logs** | Severidad más alta de los logs de auditoría. |
+| **Log Categories** | Estado de las categorías de log. |
+
+> **Nota:** las filas de logs, auditoría y categorías muestran `n/a` hasta que se implemente su procesamiento.
 
 ## Report DCI (detalle por instancia) - pendiente
 
