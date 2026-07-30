@@ -275,6 +275,41 @@
                     "encrypted_password": ""
                 }
             ]
+        },
+        "FW-SONICWALL": {
+            "cfg": {
+                "api_port": 443
+            },
+            "files": {
+                "json": {
+                    "version": "version.json",
+                    "system-status": "system_status.json",
+                    "interfaces-status": "interfaces_status.json",
+                    "system-logs": "system_logs.json",
+                    "log-categories": "log_categories.json",
+                    "audit-logs": "audit_logs.json"
+                },
+                "csv": {
+                    "systemSummary": "system_summary.csv",
+                    "portStatus": "port_status.csv",
+                    "systemLogs": "system_logs.csv",
+                    "threatLogs": "threat_logs.csv",
+                    "auditLogs": "audit_logs.csv",
+                    "logCategories": "log_categories.csv"
+                }
+            },
+            "instances": [
+                {
+                    "hostname": "",
+                    "username": "",
+                    "alias": "",
+                    "password": "",
+                    "certHash": "",
+                    "info": {
+                        "ports_up": []
+                    }
+                }
+            ]
         }
     }
 }

@@ -1,0 +1,135 @@
+# FW-SONICWALL Daily Check - Guía de usuario
+
+Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWall mediante la API REST `SonicOS` (`/api/sonicos`) y genera los reportes DC (resumen consolidado) y DCI (detalle por instancia).
+
+> **Estado actual:** implementada la fase `getinfo`. Las fases `process`, `reportDC` y `reportDCI` están pendientes de completar en el mismo branch `feature/fw-sonicwall-module`.
+
+## Autenticación
+
+- **Llamada**: `POST /api/sonicos/auth`
+- **Mecanismo**: autenticación HTTP Basic (`Authorization: Basic ...`) con usuario y contraseña.
+- **Notas**: la llamada `POST /auth` solo valida las credenciales y devuelve información del modelo, permisos de solo lectura (`read_only`) y privilegio. **No se envía cuerpo JSON**; el servidor la rechaza si se le pasa un cuerpo como `{"override": true}`.
+- Antes de cualquier petición se valida el `certHash` del certificado del sistema (o se actualiza automáticamente si `auto_update_certs` está activo).
+
+## Información que se recoge
+
+### 1. Versión del sistema
+
+- **Llamada**: `GET /api/sonicos/version`
+- **JSON generado**: `version.json`
+- **Qué obtiene**: `firmware_version`, `rom_version`, `safemode_version`, `serial_number`, `model`, `system_time`, `system_uptime`.
+- **Para qué sirve**: identificar el modelo, firmware y tiempo de actividad del firewall.
+
+### 2. Estado del sistema
+
+- **Llamada**: `GET /api/sonicos/reporting/status/system`
+- **JSON generado**: `system_status.json`
+- **Qué obtiene**: `model`, `firewall_name`, `serial_number`, `firmware_version`, `system_time`, `up_time`, `peak_connections`, `current_connections`, `max_allowed_connections`, `connection_usage`, `restart_required`.
+- **Para qué sirve**: resumen operativo del firewall y detección de necesidad de reinicio.
+
+### 3. Estado de interfaces
+
+- **Llamada**: `GET /api/sonicos/reporting/status/interfaces`
+- **JSON generado**: `interfaces_status.json`
+- **Qué obtiene**: lista de interfaces con `name`, `ip_address` y `link_status`.
+- **Para qué sirve**: comprobar que las interfaces configuradas en `ports_up` estén levantadas.
+- **Notas**: los nombres de interfaz (`X0`, `X1`, etc.) se toman tal cual de la API. No hay normalización porque los nombres de SonicWall son fijos.
+
+### 4. Log de sistema
+
+- **Llamada**: `GET /api/sonicos/reporting/log/view`
+- **JSON generado**: `system_logs.json`
+- **Qué obtiene**: eventos recientes del firewall con campos como `time`, `id`, `category`, `priority`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `message`.
+- **Para qué sirve**: visibilidad de eventos y, tras filtrar por categoría, generación del CSV `threat_logs.csv`.
+
+### 5. Categorías de log
+
+- **Llamada**: `GET /api/sonicos/reporting/log/categories`
+- **JSON generado**: `log_categories.json`
+- **Qué obtiene**: resumen de categorías de log con `name`, `id`, `level`, `event_count`, `priority`.
+- **Para qué sirve**: panorama rápido de qué tipos de eventos se han registrado.
+
+### 6. Log de auditoría
+
+- **Llamada**: `GET /api/sonicos/log/audit/view`
+- **JSON generado**: `audit_logs.json`
+- **Qué obtiene**: registros de auditoría (esquema dependiente del firmware; se completará tras validar con un dispositivo real).
+- **Para qué sirve**: trazabilidad de cambios administrativos.
+
+---
+
+## Report DC (resumen consolidado) - pendiente
+
+El report DC mostrará una tabla llamada **Firewalls**. Cada columna será una instancia FW-SONICWALL y cada fila un aspecto del estado general.
+
+| Fila | Significado |
+| --- | --- |
+| **System Status** | Estado operativo del firewall (basado en `restart_required` y otras señales). |
+| **Ports** | Estado de las interfaces configuradas en `ports_up`. |
+| **System Logs** | Severidad más alta de los logs del sistema. |
+| **Threat Logs** | Presencia de eventos clasificados como amenaza. |
+| **Audit Logs** | Severidad más alta de los logs de auditoría. |
+
+## Report DCI (detalle por instancia) - pendiente
+
+Para cada cortafuegos se generarán tablas detalladas (solo si hay contenido relevante):
+
+- **Port Status**: interfaces cuyo estado real no coincida con el esperado según `ports_up`.
+- **System Logs**: eventos recientes del sistema.
+- **Threat Logs**: eventos filtrados por categorías de amenaza.
+- **Audit Logs**: registros de auditoría.
+- **Log Categories**: categorías con contadores relevantes.
+
+---
+
+## Ficheros generados
+
+### JSON (información recogida)
+
+- `version.json`
+- `system_status.json`
+- `interfaces_status.json`
+- `system_logs.json`
+- `log_categories.json`
+- `audit_logs.json`
+
+### CSV (procesados) - pendientes
+
+- `system_summary.csv`
+- `port_status.csv`
+- `system_logs.csv`
+- `threat_logs.csv`
+- `audit_logs.csv`
+- `log_categories.csv`
+
+---
+
+## Configuración
+
+Ejemplo de instancia en `config_encrypted.json` (se gestiona con `config_tool.py`):
+
+```json
+{
+    "hostname": "172.28.1.71",
+    "username": "DCOoper",
+    "alias": "FW-Secondary",
+    "encrypted_password": "...",
+    "certHash": "...",
+    "info": {
+        "ports_up": ["X0", "X1", "X3"]
+    }
+}
+```
+
+- `api_port`: puerto de la API SonicOS; por defecto `443`.
+- `certHash`: hash SHA-256 del certificado TLS del firewall. Se puede obtener/actualizar con `python src/config_tool.py --certs update`.
+- `info.ports_up`: lista con los nombres exactos de las interfaces que deben estar `up` según la API (`X0`, `X1`, etc.).
+
+---
+
+## Notas
+
+- La autenticación se realiza con `requests.Session()` usando `session.auth = (username, password)`; cada petición incluye la cabecera `Authorization: Basic ...`.
+- Se desactiva la verificación SSL (`verify=False`) y se valida el certificado por su hash.
+- Después de la recolección se cierra la sesión con `DELETE /api/sonicos/auth`.
+- El soporte para 2FA / bearer tokens queda fuera del alcance inicial.
