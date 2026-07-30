@@ -95,6 +95,74 @@ def process_interfaces(data, system, instance, dcocfg):
     return "OK"
 
 
+def _priority_status(priority):
+    """Map a SonicWall log priority to a summary status."""
+    if not isinstance(priority, str):
+        return "n/a"
+    priority = priority.strip().lower()
+    if priority == "error":
+        return "Critical"
+    if priority in ("alert", "warning"):
+        return "Warning"
+    if priority in ("information", "informational", "notice", "debug"):
+        return "OK"
+    return "n/a"
+
+
+def process_system_logs(data, system, instance, dcocfg):
+    """Process system_logs.json into system_logs.csv and return log status."""
+    if not data:
+        logger.info(f"{system}/{instance}: system logs are empty")
+        return "n/a"
+
+    logs = pd.DataFrame(data)
+
+    # Rename columns for readability
+    column_map = {
+        "time": "Time",
+        "id": "ID",
+        "category": "Category",
+        "priority": "Priority",
+        "src_int_": "Source Interface",
+        "dst_int_": "Destination Interface",
+        "src_ip": "Source IP",
+        "dst_ip": "Destination IP",
+        "src_port": "Source Port",
+        "dst_port": "Destination Port",
+        "ip_protocol": "Protocol",
+        "user_name": "User",
+        "application": "Application",
+        "notes": "Notes",
+        "message": "Message",
+    }
+    logs = logs.rename(columns=column_map)
+
+    # Reformat timestamps from SonicWall format to DCO datetime format
+    if "Time" in logs.columns:
+        logs = fn.df_reformat_dates(logs, ["Time"], "%m/%d/%Y %H:%M:%S")
+
+    # Ensure a consistent column order
+    final_columns = [
+        "Time", "ID", "Category", "Priority", "Source Interface",
+        "Destination Interface", "Source IP", "Destination IP",
+        "Source Port", "Destination Port", "Protocol", "User",
+        "Application", "Notes", "Message",
+    ]
+    for col in final_columns:
+        if col not in logs.columns:
+            logs[col] = ""
+    logs = logs[final_columns]
+
+    dcocfg.save_dataframe_to_csv(logs, system, instance, "systemLogs")
+
+    # Determine overall status from the most critical priority in the logs
+    priorities = logs["Priority"].dropna().astype(str)
+    if priorities.empty:
+        return "n/a"
+    status_order = {"OK": 0, "Warning": 1, "Critical": 2}
+    return max((_priority_status(p) for p in priorities), key=lambda s: status_order.get(s, -1))
+
+
 def proccess_info(dcocfg):
     """Main function that coordinates all tasks for FW-SONICWALL."""
     logger.info(f"Processing {system} systems")
@@ -110,6 +178,9 @@ def proccess_info(dcocfg):
         )
         ports_status = fn.process_if_not_empty(
             process_interfaces, system, instance, "interfaces-status", dcocfg
+        )
+        system_logs_status = fn.process_if_not_empty(
+            process_system_logs, system, instance, "system-logs", dcocfg
         )
 
         # Ensure dicts for summary construction
@@ -138,7 +209,7 @@ def proccess_info(dcocfg):
             ["Connection Usage", system_status_data.get("connection_usage", "")],
             ["Restart Required", restart_str],
             ["Ports", ports_status],
-            ["System Logs", "n/a"],
+            ["System Logs", system_logs_status],
             ["Threat Logs", "n/a"],
             ["Audit Logs", "n/a"],
             ["Log Categories", "n/a"],

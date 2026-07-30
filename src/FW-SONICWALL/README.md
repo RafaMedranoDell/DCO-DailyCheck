@@ -4,9 +4,9 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 
 > **Estado actual:**
 > - `getinfo`: implementado.
-> - `process`: implementado el procesamiento de puertos (`port_status.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de logs, auditoría y categorías están pendientes.
+> - `process`: implementado el procesamiento de puertos (`port_status.csv`), logs del sistema (`system_logs.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de threat, auditoría y categorías están pendientes.
 > - `reportDC`: implementado el resumen consolidado de firewalls.
-> - `reportDCI`: implementada la tabla de estado de puertos; logs, auditoría y categorías pendientes.
+> - `reportDCI`: implementadas las tablas de estado de puertos y logs del sistema; threat, auditoría y categorías pendientes.
 
 ## Autenticación
 
@@ -95,7 +95,7 @@ El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instan
 Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido relevante:
 
 - **Port Status** (implementado): interfaces cuyo estado real no coincida con el esperado según `ports_up`. Se colorea en rojo la fila si una interfaz esperada arriba está abajo, y en amarillo si una interfaz esperada abajo está arriba.
-- **System Logs** (pendiente): eventos recientes del sistema.
+- **System Logs** (implementado): eventos recientes del sistema, coloreados por prioridad (`Error` rojo, `Alert`/`Warning` amarillo, `Information`/`Notice`/`Debug` verde).
 - **Threat Logs** (pendiente): eventos filtrados por categorías de amenaza.
 - **Audit Logs** (pendiente): registros de auditoría.
 - **Log Categories** (pendiente): categorías con contadores relevantes.
@@ -117,7 +117,7 @@ Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido re
 
 - `system_summary.csv` (implementado)
 - `port_status.csv` (implementado)
-- `system_logs.csv` (pendiente)
+- `system_logs.csv` (implementado)
 - `threat_logs.csv` (pendiente)
 - `audit_logs.csv` (pendiente)
 - `log_categories.csv` (pendiente)

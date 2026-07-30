@@ -1,6 +1,22 @@
+import functools
 import pandas as pd
 import common.DCOreport as DCOreport
 from common.DCOconfig import DCOconfig
+
+
+colorLogsByPriority = functools.partial(
+    DCOreport.key_color_rows,
+    column="Priority",
+    key_color={
+        "Error": DCOreport.PASTEL_RED,
+        "Alert": DCOreport.PASTEL_YELLOW,
+        "Warning": DCOreport.PASTEL_YELLOW,
+        "Information": DCOreport.PASTEL_GREEN,
+        "Informational": DCOreport.PASTEL_GREEN,
+        "Notice": DCOreport.PASTEL_GREEN,
+        "Debug": DCOreport.PASTEL_GREEN,
+    },
+)
 
 
 def colorPortByExpectedStatus(row):
@@ -31,6 +47,15 @@ def create_DCI(dcocfg, dcorpt):
             portSummary = portSummary.apply(colorPortByExpectedStatus, axis=1)
             dcorpt.add_table(
                 "Network", "Firewalls", full_name, "Port Status", portSummary, tableset="Summary2"
+            )
+
+        systemLogs = DCOreport.csv_to_styleddf(
+            system, instance, "systemLogs", dcocfg, fixed=False
+        )
+        if not systemLogs.data.empty:
+            systemLogs = systemLogs.apply(colorLogsByPriority, axis=1)
+            dcorpt.add_table(
+                "Network", "Firewalls", full_name, "System Logs", systemLogs, tableset="systemLogs"
             )
 
 
