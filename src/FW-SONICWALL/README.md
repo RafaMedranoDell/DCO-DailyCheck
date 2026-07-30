@@ -2,7 +2,10 @@
 
 Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWall mediante la API REST `SonicOS` (`/api/sonicos`) y genera los reportes DC (resumen consolidado) y DCI (detalle por instancia).
 
-> **Estado actual:** implementada la fase `getinfo`. Las fases `process`, `reportDC` y `reportDCI` están pendientes de completar en el mismo branch `feature/fw-sonicwall-module`.
+> **Estado actual:**
+> - `getinfo`: implementado.
+> - `process`: implementado el procesamiento de puertos (`port_status.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de logs, auditoría y categorías están pendientes.
+> - `reportDC` y `reportDCI`: pendientes.
 
 ## Autenticación
 
@@ -33,7 +36,11 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 - **JSON generado**: `interfaces_status.json`
 - **Qué obtiene**: lista de interfaces con `name`, `ip_address` y `link_status`.
 - **Para qué sirve**: comprobar que las interfaces configuradas en `ports_up` estén levantadas.
-- **Notas**: los nombres de interfaz (`X0`, `X1`, etc.) se toman tal cual de la API. No hay normalización porque los nombres de SonicWall son fijos.
+- **Notas**:
+  - Se normaliza el nombre base quitando la etiqueta entre paréntesis: `X0(LAN)` se trata como `X0`, `X1` como `X1`, `MGMT(MGMT)` como `MGMT`, `U0(WAN)` como `U0`.
+  - El nombre original completo se conserva como `Display Name` en `port_status.csv` para que el reporte DCI muestre la interfaz con su etiqueta.
+  - El orden en el CSV es natural: `X1`, `X2`, `X3`, ..., `X9`, `X10`, ..., `X21`, `X22` (no orden alfabético).
+  - El estado `Up` se deduce de cualquier `link_status` distinto de `"No link"`.
 
 ### 4. Log de sistema
 
@@ -93,14 +100,14 @@ Para cada cortafuegos se generarán tablas detalladas (solo si hay contenido rel
 - `log_categories.json`
 - `audit_logs.json`
 
-### CSV (procesados) - pendientes
+### CSV (procesados)
 
-- `system_summary.csv`
-- `port_status.csv`
-- `system_logs.csv`
-- `threat_logs.csv`
-- `audit_logs.csv`
-- `log_categories.csv`
+- `system_summary.csv` (implementado)
+- `port_status.csv` (implementado)
+- `system_logs.csv` (pendiente)
+- `threat_logs.csv` (pendiente)
+- `audit_logs.csv` (pendiente)
+- `log_categories.csv` (pendiente)
 
 ---
 
@@ -123,7 +130,7 @@ Ejemplo de instancia en `config_encrypted.json` (se gestiona con `config_tool.py
 
 - `api_port`: puerto de la API SonicOS; por defecto `443`.
 - `certHash`: hash SHA-256 del certificado TLS del firewall. Se puede obtener/actualizar con `python src/config_tool.py --certs update`.
-- `info.ports_up`: lista con los nombres exactos de las interfaces que deben estar `up` según la API (`X0`, `X1`, etc.).
+- `info.ports_up`: lista con los nombres base de las interfaces que deben estar `up` (`X0`, `X1`, `U0`, `MGMT`, etc.). También se aceptan nombres con etiqueta (`X0(LAN)`, `X1(LAN)`); se normalizan al nombre base internamente.
 
 ---
 
