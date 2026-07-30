@@ -4,9 +4,9 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 
 > **Estado actual:**
 > - `getinfo`: implementado.
-> - `process`: implementado el procesamiento de puertos (`port_status.csv`), logs del sistema (`system_logs.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de threat, auditoría y categorías están pendientes.
+> - `process`: implementado el procesamiento de puertos (`port_status.csv`), logs del sistema (`system_logs.csv`), logs de auditoría (`audit_logs.csv`) y el resumen del sistema (`system_summary.csv`). Los CSVs de threat y categorías están pendientes.
 > - `reportDC`: implementado el resumen consolidado de firewalls.
-> - `reportDCI`: implementadas las tablas de estado de puertos y logs del sistema; threat, auditoría y categorías pendientes.
+> - `reportDCI`: implementadas las tablas de estado de puertos, logs del sistema y logs de auditoría; threat y categorías pendientes.
 
 ## Autenticación
 
@@ -97,7 +97,7 @@ Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido re
 - **Port Status** (implementado): interfaces cuyo estado real no coincida con el esperado según `ports_up`. Se colorea en rojo la fila si una interfaz esperada arriba está abajo, y en amarillo si una interfaz esperada abajo está arriba.
 - **System Logs** (implementado): eventos recientes del sistema, coloreados por prioridad (`Error` rojo, `Alert`/`Warning` amarillo, `Information`/`Notice`/`Debug` verde).
 - **Threat Logs** (pendiente): eventos filtrados por categorías de amenaza.
-- **Audit Logs** (pendiente): registros de auditoría.
+- **Audit Logs** (implementado): registros de auditoría de los últimos 7 días (relativos al `system_time` del firewall); filas en verde para `Succeeded` y rojo para cualquier otro estado. En `systemSummary.csv` se marca `Warning` si hay eventos recientes y `Critical` si alguno falló.
 - **Log Categories** (pendiente): categorías con contadores relevantes.
 
 ---
@@ -119,7 +119,7 @@ Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido re
 - `port_status.csv` (implementado)
 - `system_logs.csv` (implementado)
 - `threat_logs.csv` (pendiente)
-- `audit_logs.csv` (pendiente)
+- `audit_logs.csv` (implementado): eventos de auditoría de los últimos 7 días.
 - `log_categories.csv` (pendiente)
 
 ---

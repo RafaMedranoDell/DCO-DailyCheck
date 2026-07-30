@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timedelta
 import pandas as pd
 import common.functions as fn
 from common.DCOconfig import DCOconfig
@@ -163,6 +164,84 @@ def process_system_logs(data, system, instance, dcocfg):
     return max((_priority_status(p) for p in priorities), key=lambda s: status_order.get(s, -1))
 
 
+def _parse_system_time(dcocfg, system, instance):
+    """Return the firewall's system_time as a datetime, or None on failure."""
+    for data_type in ("system-status", "version"):
+        try:
+            data = dcocfg.load_json(system, instance, data_type)
+            time_str = data.get("system_time") if data else None
+            if time_str:
+                return datetime.strptime(time_str, "%m/%d/%Y %H:%M:%S")
+        except (FileNotFoundError, ValueError, TypeError):
+            continue
+    return None
+
+
+def process_audit_logs(data, system, instance, dcocfg):
+    """Process audit_logs.json into audit_logs.csv and return audit status."""
+    if not data:
+        logger.info(f"{system}/{instance}: audit logs are empty")
+        return "n/a"
+
+    reference_time = _parse_system_time(dcocfg, system, instance) or datetime.now()
+
+    logs = pd.DataFrame(data)
+
+    # Parse audit timestamps and keep only entries from the last 7 days
+    if "time" in logs.columns:
+        logs["_time_dt"] = pd.to_datetime(
+            logs["time"], format="%H:%M:%S %b %d %Y", errors="coerce"
+        )
+        logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=7))].copy()
+        logs = logs.drop(columns=["_time_dt"])
+
+    if logs.empty:
+        logger.info(f"{system}/{instance}: no audit logs in the last 7 days")
+        return "OK"
+
+    # Clean description (strip surrounding whitespace and optional single quotes)
+    if "description" in logs.columns:
+        logs["description"] = logs["description"].str.strip().str.strip("'")
+
+    # Reformat timestamps
+    logs = fn.df_reformat_dates(logs, ["time"], "%H:%M:%S %b %d %Y")
+
+    # Rename/select columns for readability
+    column_map = {
+        "time": "Time",
+        "id": "ID",
+        "description": "Description",
+        "old_value": "Old Value",
+        "new_value": "New Value",
+        "user": "User",
+        "session": "Session",
+        "mode": "Mode",
+        "status": "Status",
+        "failed_reason": "Failed Reason",
+        "source": "Source",
+        "destination": "Destination",
+        "interface": "Interface",
+    }
+    logs = logs.rename(columns=column_map)
+
+    final_columns = [
+        "Time", "ID", "Description", "Old Value", "New Value",
+        "User", "Session", "Mode", "Status", "Failed Reason",
+        "Source", "Destination", "Interface",
+    ]
+    for col in final_columns:
+        if col not in logs.columns:
+            logs[col] = ""
+    logs = logs[final_columns]
+
+    dcocfg.save_dataframe_to_csv(logs, system, instance, "auditLogs")
+
+    statuses = logs["Status"].dropna().astype(str).str.strip()
+    if (statuses != "Succeeded").any():
+        return "Critical"
+    return "Warning"
+
+
 def proccess_info(dcocfg):
     """Main function that coordinates all tasks for FW-SONICWALL."""
     logger.info(f"Processing {system} systems")
@@ -181,6 +260,9 @@ def proccess_info(dcocfg):
         )
         system_logs_status = fn.process_if_not_empty(
             process_system_logs, system, instance, "system-logs", dcocfg
+        )
+        audit_logs_status = fn.process_if_not_empty(
+            process_audit_logs, system, instance, "audit-logs", dcocfg
         )
 
         # Ensure dicts for summary construction
@@ -211,7 +293,7 @@ def proccess_info(dcocfg):
             ["Ports", ports_status],
             ["System Logs", system_logs_status],
             ["Threat Logs", "n/a"],
-            ["Audit Logs", "n/a"],
+            ["Audit Logs", audit_logs_status],
             ["Log Categories", "n/a"],
         ]
 

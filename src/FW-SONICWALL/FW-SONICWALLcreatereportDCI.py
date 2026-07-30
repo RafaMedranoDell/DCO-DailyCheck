@@ -4,6 +4,15 @@ import common.DCOreport as DCOreport
 from common.DCOconfig import DCOconfig
 
 
+colorAuditByStatus = functools.partial(
+    DCOreport.key_color_rows,
+    column="Status",
+    key_color={
+        "Succeeded": DCOreport.PASTEL_GREEN,
+    },
+    def_color=DCOreport.PASTEL_RED,
+)
+
 colorLogsByPriority = functools.partial(
     DCOreport.key_color_rows,
     column="Priority",
@@ -56,6 +65,15 @@ def create_DCI(dcocfg, dcorpt):
             systemLogs = systemLogs.apply(colorLogsByPriority, axis=1)
             dcorpt.add_table(
                 "Network", "Firewalls", full_name, "System Logs", systemLogs, tableset="systemLogs"
+            )
+
+        auditLogs = DCOreport.csv_to_styleddf(
+            system, instance, "auditLogs", dcocfg, fixed=False
+        )
+        if not auditLogs.data.empty:
+            auditLogs = auditLogs.apply(colorAuditByStatus, axis=1)
+            dcorpt.add_table(
+                "Network", "Firewalls", full_name, "Audit Logs", auditLogs, tableset="auditLogs"
             )
 
 
