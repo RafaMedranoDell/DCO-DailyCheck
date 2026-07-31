@@ -105,7 +105,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 |---|---|---|---|
 | DC | **Firewalls** | Resumen por instancia: Serial Number, Model, Firmware, Uptime, Primary WAN, Ports, System Logs, Audit Logs | Siempre que haya datos |
 | DCI | **Port Status** | Interfaces con `Status` distinto a `Expected Status` | Solo cuando hay un mismatch |
-| DCI | **System Logs** | Eventos del sistema exportados desde `MONITOR > Logs > System Logs` y filtrados a los últimos 7 días; prioridad (`Error`, `Alert`, `Warning`, `Information`, etc.) | Si hay eventos |
+| DCI | **System Logs** | Eventos del sistema exportados desde `MONITOR > Logs > System Logs`, filtrados a los últimos 7 días y mostrando solo las columnas `Time`, `ID`, `Category`, `Priority` y `Message`; coloreados por prioridad (`Error`, `Alert`, `Warning`, `Information`, etc.) | Si hay eventos |
 | DCI | **Audit Logs** | Cambios administrativos recientes (`Succeeded` u otros estados) | Si hay eventos en los últimos 7 días |
 
 ## 🛠️ 4. Guía de Administración: `config_tool.py`

@@ -157,13 +157,8 @@ def process_system_logs(data, system, instance, dcocfg):
         logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=7))].copy()
 
         dedup_cols = [
-            col for col in [
-                "Time", "ID", "Category", "Priority",
-                "Source Interface", "Destination Interface",
-                "Source IP", "Destination IP",
-                "Source Port", "Destination Port",
-                "Message",
-            ] if col in logs.columns
+            col for col in ["Time", "ID", "Category", "Priority", "Message"]
+            if col in logs.columns
         ]
         if dedup_cols:
             logs = logs.drop_duplicates(subset=dedup_cols, keep="first")
@@ -171,13 +166,8 @@ def process_system_logs(data, system, instance, dcocfg):
         logs["Time"] = logs["_time_dt"].dt.strftime(fn.DCO_DATETIME_FMT)
         logs = logs.drop(columns=["_time_dt"])
 
-    # Ensure a consistent column order
-    final_columns = [
-        "Time", "ID", "Category", "Priority", "Source Interface",
-        "Destination Interface", "Source IP", "Destination IP",
-        "Source Port", "Destination Port", "Protocol", "User",
-        "Application", "Notes", "Message",
-    ]
+    # Keep only the columns needed for the DCI System Logs table
+    final_columns = ["Time", "ID", "Category", "Priority", "Message"]
     for col in final_columns:
         if col not in logs.columns:
             logs[col] = ""

@@ -48,7 +48,7 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 - **Llamada principal**: `GET /api/sonicos/export/log/csv` (export equivalente al botón `Export` de `MONITOR > Logs > System Logs`).
 - **Fallback**: si el export no está disponible, se usa `GET /api/sonicos/reporting/log/view`.
 - **JSON generado**: `system_logs.json`
-- **Qué obtiene**: eventos del firewall con campos como `time`, `id`, `category`, `priority`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `message`, además de campos extra del CSV exportado (MAC, zonas, NAT, bytes, etc.).
+- **Qué obtiene**: eventos del firewall. El CSV procesado (`system_logs.csv`) y la tabla DCI incluyen las columnas `Time`, `ID`, `Category`, `Priority` y `Message`. El JSON raw (`system_logs.json`) conserva todos los campos del export.
 - **Para qué sirve**: visibilidad de eventos y, tras filtrar por categoría, generación del CSV `threat_logs.csv`.
 - **Notas**:
   - `reporting/log/view` es una vista en tiempo real colapsada; por eso se prefiere el `export/log/csv`, que devuelve todas las filas visibles en la GUI.
