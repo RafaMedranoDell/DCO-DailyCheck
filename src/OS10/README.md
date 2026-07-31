@@ -47,12 +47,12 @@ El módulo se conecta a cada switch configurado y consulta cuatro fuentes de dat
 
 El report DC muestra una tabla llamada **Switches**. Cada columna es un switch OS10 y cada fila muestra un aspecto del estado general.
 
-| Fila | Significado |
-| --- | --- |
-| **Unit State** | Estado de las unidades del switch. Si todas están levantadas, aparece como OK. Si alguna no lo está, aparece como Critical. |
-| **Ports** | Estado de los puertos configurados. Si un puerto que debería estar levantado está caído, aparece como Critical. Si un puerto que debería estar caído está levantado, aparece como Warning. |
-| **Alarms** | Severidad más alta de las alarmas activas (Crítica, Mayor, Menor, Advertencia, Informativa). |
-| **Events** | Severidad más alta de los eventos recientes. |
+| Fila | Significado | Valor / Condición |
+| --- | --- | --- |
+| **Unit State** | Estado de las unidades del switch. | `OK` si todas están `up`; `Critical` si alguna no lo está; `N/A` sin datos. |
+| **Ports** | Estado de los puertos configurados. | `Critical` si un puerto esperado `Up` está `Down`; `Warning` si un puerto esperado `Down` está `Up`; `OK` si coinciden; `n/a` si no hay `ports_up` configurados; `N/A` sin datos de interfaces. |
+| **Alarms** | Severidad más alta de las alarmas activas. | `Critical`, `Major`, `Minor` o `Warning` según el resumen de alarmas; `OK` si no hay alarmas; `N/A` sin datos. |
+| **Events** | Severidad más alta de los eventos recientes. | `Critical`, `Major`, `Minor` o `Warning` de eventos de los últimos 7 días; `OK` si no hay eventos; `N/A` sin datos. |
 
 El report DC no muestra el listado completo de alarmas, eventos o puertos; solo el estado resumido. Para ver el detalle se usa el report DCI.
 

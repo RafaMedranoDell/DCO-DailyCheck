@@ -25,6 +25,7 @@ This file captures important project conventions, design decisions, and workflow
 - Preserve the language of the existing README (e.g. `src/OS10/README.md` is in Spanish).
 - Remove obsolete endpoints, file mappings, report tables or configuration fields.
 - Add notes for naming conventions, filters or special behavior when they exist (as done for OS10 port status).
+- Document the condition that produces each DC summary status value (`OK`, `Warning`, `Critical`, `n/a`) in the DC report section, so users can interpret the report without reading code.
 - README updates should be part of the same commit as the code changes, not a separate release.
 
 ## Release and Versioning Workflow
@@ -110,6 +111,16 @@ This file captures important project conventions, design decisions, and workflow
 - **Time window:** filter audit-log entries to the last 7 days relative to the firewall's own `system_time` (read from `system-status.json` or `version.json`), not the local machine clock.
 - **Status semantics:** `Critical` if any recent entry has `Status != "Succeeded"`; `Warning` if there are recent successful entries (operator notice); `OK` if no recent entries; `n/a` if no audit data.
 
+### System Logs
+
+- **Primary source:** `GET /api/sonicos/export/log/csv` is the GUI-equivalent export and returns all rows visible in `MONITOR > Logs > System Logs`. Parse the CSV and store the rows as `system_logs.json`.
+- **Fallback:** if `export/log/csv` is unavailable or returns an error, fall back to `GET /api/sonicos/reporting/log/view` (which returns a collapsed live view with one recent entry per active event id).
+- **Time window:** filter system-log entries to the last 3 days relative to the firewall's `system_time` (audit logs keep 7 days).
+- **Timestamps:** SonicWall system-log timestamps may include fractional seconds (`%m/%d/%Y %H:%M:%S.%f`); parse robustly and fall back to `%m/%d/%Y %H:%M:%S` when no fractional part is present.
+- **Deduplication:** when using the live view fallback, drop duplicates based on `time`, `id`, `category`, `priority` and `message` before saving `system_logs.csv`. Exported CSV rows are treated as distinct events.
+- **Output columns:** `system_logs.csv` and the DCI `System Logs` table contain only `Time`, `ID`, `Category`, `Priority` and `Message`. The raw `system_logs.json` keeps all exported fields.
+- **Status semantics:** `Critical` if any log has `Priority == "Error"`; `Warning` if any log has `Priority` in (`"Alert"`, `"Warning"`); otherwise `OK`/`n/a` depending on data.
+
 ### Sensitive-Data Redaction
 
 - The `reporting/status/system` endpoint returns `authentication_code` and `registration_code`.
@@ -117,7 +128,7 @@ This file captures important project conventions, design decisions, and workflow
 
 ### DC Summary (`systemSummary.csv`)
 
-- Row order: `Firewall Name`, `Serial Number` (from `version.json`), `Model`, `Firmware Version`, `System Time`, `Uptime`, `Primary WAN`, `Restart Required`, then status rows (`Ports`, `System Logs`, `Threat Logs`, `Audit Logs`, `Log Categories`).
+- Row order: `Firewall Name`, `Serial Number` (from `version.json`), `Firmware Version`, `Uptime`, `Restart Required`, then status rows (`Ports`, `System Logs`, `Audit Logs`).
 
 ### DCI Report Tables
 

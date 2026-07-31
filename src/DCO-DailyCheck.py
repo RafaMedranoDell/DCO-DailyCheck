@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.19.0"
+__version__ = "1.19.1"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -84,6 +84,15 @@ CHANGELOG = [
     ("",       "FW-SONICWALL", "Filter audit logs to the last 7 days relative to device system_time"),
     ("",       "DOCS",         "Introduce versioned manuals (MANUAL_vX.Y.Z.md) and update AGENTS.md"),
     ("",       "DEPLOY",       "Add FW-SONICWALL to deploy-pack.py product list"),
+    ("1.19.1", "FW-SONICWALL", "Collect full system logs from GUI-equivalent export endpoint /export/log/csv"),
+    ("",       "FW-SONICWALL", "Parse exported CSV into the same JSON format used by processinfo"),
+    ("",       "FW-SONICWALL", "Keep reporting/log/view as fallback when export/log/csv is unavailable"),
+    ("",       "FW-SONICWALL", "Filter system logs to the last 3 days relative to device system_time"),
+    ("",       "FW-SONICWALL", "Robustly parse SonicWall timestamps with optional fractional seconds"),
+    ("",       "FW-SONICWALL", "Trim system_logs.csv to Time, ID, Category, Priority and Message and sort newest first"),
+    ("",       "FW-SONICWALL", "Reduce DC summary to Firewall Name, Serial Number, Firmware Version, Uptime, Restart Required, Ports, System Logs and Audit Logs"),
+    ("",       "DOCS",         "Update FW-SONICWALL README, MANUAL_v1.19.1 and AGENTS.md with system-log conventions and reduced DC summary"),
+    ("",       "DOCS",         "Document DC summary field conditions for OS10 and FW-SONICWALL in MANUAL_v1.19.1.md and module READMEs"),
 ]
 
 # Get the logger for this module

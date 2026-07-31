@@ -142,17 +142,34 @@ def process_system_logs(data, system, instance, dcocfg):
     }
     logs = logs.rename(columns=column_map)
 
-    # Reformat timestamps from SonicWall format to DCO datetime format
+    # Parse timestamps and keep only entries from the last 3 days relative to the
+    # firewall system_time. SonicWall timestamps may include fractional seconds.
     if "Time" in logs.columns:
-        logs = fn.df_reformat_dates(logs, ["Time"], "%m/%d/%Y %H:%M:%S")
+        time_parsed = pd.to_datetime(
+            logs["Time"], format="%m/%d/%Y %H:%M:%S.%f", errors="coerce"
+        )
+        time_parsed = time_parsed.fillna(
+            pd.to_datetime(logs["Time"], format="%m/%d/%Y %H:%M:%S", errors="coerce")
+        )
+        logs["_time_dt"] = time_parsed
 
-    # Ensure a consistent column order
-    final_columns = [
-        "Time", "ID", "Category", "Priority", "Source Interface",
-        "Destination Interface", "Source IP", "Destination IP",
-        "Source Port", "Destination Port", "Protocol", "User",
-        "Application", "Notes", "Message",
-    ]
+        reference_time = _parse_system_time(dcocfg, system, instance) or datetime.now()
+        logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=3))].copy()
+
+        dedup_cols = [
+            col for col in ["Time", "ID", "Category", "Priority", "Message"]
+            if col in logs.columns
+        ]
+        if dedup_cols:
+            logs = logs.drop_duplicates(subset=dedup_cols, keep="first")
+
+        logs = logs.sort_values("_time_dt", ascending=False)
+
+        logs["Time"] = logs["_time_dt"].dt.strftime(fn.DCO_DATETIME_FMT)
+        logs = logs.drop(columns=["_time_dt"])
+
+    # Keep only the columns needed for the DCI System Logs table
+    final_columns = ["Time", "ID", "Category", "Priority", "Message"]
     for col in final_columns:
         if col not in logs.columns:
             logs[col] = ""
@@ -278,25 +295,19 @@ def proccess_info(dcocfg):
         restart_required = system_status_data.get("restart_required", False)
         restart_str = "Yes" if restart_required else "No"
 
-        # Use system_status as primary source, fall back to version for model/firmware/uptime
-        model = system_status_data.get("model") or version_data.get("model", "")
+        # Use system_status as primary source, fall back to version for firmware/uptime
         firmware = system_status_data.get("firmware_version") or version_data.get("firmware_version", "")
         uptime = system_status_data.get("up_time") or version_data.get("system_uptime", "")
 
         instance_summary = [
             ["Firewall Name", system_status_data.get("firewall_name", "")],
             ["Serial Number", version_data.get("serial_number", "")],
-            ["Model", model],
             ["Firmware Version", firmware],
-            ["System Time", system_status_data.get("system_time", "")],
             ["Uptime", uptime],
-            ["Primary WAN", system_status_data.get("primary_wan", "")],
             ["Restart Required", restart_str],
             ["Ports", ports_status],
             ["System Logs", system_logs_status],
-            ["Threat Logs", "n/a"],
             ["Audit Logs", audit_logs_status],
-            ["Log Categories", "n/a"],
         ]
 
         dcocfg.save_dataframe_to_csv(
