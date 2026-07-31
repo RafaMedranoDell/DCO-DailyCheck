@@ -7,7 +7,7 @@ from datetime import datetime
 import subprocess
 import shlex
 
-product_list =  ['DD', 'ECS', 'ESX', 'IDRAC', 'OS10', 'PPCR', 'PPDM', 'VC']
+product_list =  ['DD', 'ECS', 'ESX', 'FW-SONICWALL', 'IDRAC', 'OS10', 'PPCR', 'PPDM', 'VC']
 
 deploy_file_list = [
     "src/DCO-DailyCheck.py",
@@ -18,7 +18,6 @@ deploy_file_list = [
     "src/common/DCOreport.py",
     "src/TEMPLATEconfig.json",
     "src/config_tool.py",
-    "src/MANUAL.md"
 ]
 
 for product in product_list:
@@ -47,6 +46,13 @@ try:
             version = f"v{match.group(1)}"
 except Exception as e:
     print(f"Warning: Could not extract version: {e}")
+
+# Include the versioned manual for this release; fall back to the legacy name if it does not exist
+manual_file = f"src/MANUAL_{version}.md"
+if os.path.exists(manual_file):
+    deploy_file_list.append(manual_file)
+elif os.path.exists("src/MANUAL.md"):
+    deploy_file_list.append("src/MANUAL.md")
 
 print(f"Creating deploy pack {version} with products: " + ", ".join(product_list))
 # Create a ZIP file

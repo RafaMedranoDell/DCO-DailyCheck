@@ -73,6 +73,49 @@ def os10_port_sort_key(name):
     return tuple(int(n) for n in re.findall(r"\d+", name))
 
 
+def normalize_sonicwall_port_name(name):
+    """Normalize a SonicWall interface name to its base form.
+
+    Strips any parenthetical label and surrounding whitespace, then uppercases.
+    Accepts inputs such as:
+      - X0(LAN)       -> X0
+      - X1            -> X1
+      - MGMT(MGMT)    -> MGMT
+      - U0(WAN)       -> U0
+      -  x1 (lan)     -> X1
+    Returns None for non-string inputs or for strings that do not match a
+    valid SonicWall interface identifier: X<n>, U<n> or MGMT.
+    """
+    if not isinstance(name, str):
+        return None
+    base = name.split("(", 1)[0].strip().upper()
+    if not base:
+        return None
+    if re.fullmatch(r"([XU]\d+|MGMT)", base):
+        return base
+    return None
+
+
+def sonicwall_port_sort_key(name):
+    """Return a natural sort key for SonicWall interface base names.
+
+    Splits the name into an alphabetic prefix and a numeric suffix, e.g.:
+      - X0   -> ('X', 0)
+      - X22  -> ('X', 22)
+      - MGMT -> ('MGMT', 0)
+    This ensures X9 comes before X10 and X22 comes after X3.
+    """
+    base = normalize_sonicwall_port_name(name)
+    if base is None:
+        return ("", 0)
+    match = re.match(r"([A-Za-z]+)(\d*)", base)
+    if match:
+        prefix = match.group(1)
+        number = int(match.group(2)) if match.group(2) else 0
+        return (prefix, number)
+    return (base, 0)
+
+
 def prompt_bool(key, current):
     """Prompt user for a boolean value with current default and validation.
     Displays: `Enter <key> [<current>] (True/False): `

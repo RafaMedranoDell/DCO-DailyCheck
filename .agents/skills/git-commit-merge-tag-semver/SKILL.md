@@ -35,11 +35,16 @@ This skill MUST fully respect the project's strict rules:
 4. **Version Management**
    - Activate Skill `update-dco-version-changelog` (which internally uses `semver-version-detector` to propose and confirm the new semantic version).
 
-5. **Generate Professional Artifact**
+5. **Versioned Manual & Project Notes**
+   - Copy the previous `src/MANUAL_vX.Y.Z.md` to the new `src/MANUAL_vNEW.md`.
+   - Update the documented version line and any sections affected by the release (new/changed modules, endpoints, JSON/CSV files, requirements, DC/DCI report contents).
+   - Update `AGENTS.md` when a new convention or design decision should be remembered across sessions.
+
+6. **Generate Professional Artifact**
    - Activate Skill `create-change-artifact`.
    - The artifact will be saved in `src/files/artifacts/vX.Y.Z-descriptive-name.md` following the exact style of existing artifacts (MISSION/PROPOSED PLAN, reasoning, design decisions, impact, verification, etc.).
 
-6. **Review & Waiting Point**
+7. **Review & Waiting Point**
    - Present a clear summary including:
      - Current branch
      - New version applied in DCO-DailyCheck.py
@@ -50,9 +55,9 @@ This skill MUST fully respect the project's strict rules:
      > All changes have been prepared. Artifact created. Version updated.  
      > I am now waiting for your explicit confirmation to proceed with commit, push, merge to main and tag creation.
 
-7. **Only on Explicit User Confirmation** (e.g. "yes, commit", "proceed with commit", "merge now")
+8. **Only on Explicit User Confirmation** (e.g. "yes, commit", "proceed with commit", "merge now")
    a. Prepare a Conventional Commit message that includes the new version.
-   b. Commit all changes (including artifact and DCO-DailyCheck.py).
+   b. Commit all changes (including artifact, DCO-DailyCheck.py, and the versioned manual).
    c. Push the branch: `git push origin HEAD`
    d. Switch to main, pull latest, and merge with `--no-ff`.
    e. Push main to remote.
@@ -60,7 +65,7 @@ This skill MUST fully respect the project's strict rules:
    g. Push the tag: `git push origin --tags`
    h. Optionally ask if the feature branch should be deleted locally.
 
-8. **Final Message**
+9. **Final Message**
    > ✅ Process completed successfully:
    > • Commit created on main
    > • Changes merged to main

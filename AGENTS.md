@@ -7,7 +7,7 @@ This file captures important project conventions, design decisions, and workflow
 - **Name:** DCO Daily Check automation
 - **Language:** Python 3
 - **Main entry:** `src/DCO-DailyCheck.py`
-- **Supported systems:** Data Domain (DD), PowerProtect Data Manager (PPDM), Elastic Cloud (ECS), PowerProtect Cyber Recovery (PPCR), Dell Switches (OS10).
+- **Supported systems:** Data Domain (DD), PowerProtect Data Manager (PPDM), Elastic Cloud (ECS), PowerProtect Cyber Recovery (PPCR), Dell Switches (OS10), SonicWall Firewalls (FW-SONICWALL).
 - **Configuration:** `config_encrypted.json` (local, gitignored) plus `TEMPLATEconfig.json` (tracked template).
 - **Outputs:** JSON/CSV files under `src/files/`, HTML/Excel reports.
 
@@ -41,10 +41,11 @@ This file captures important project conventions, design decisions, and workflow
    - Version lives in `src/DCO-DailyCheck.py` (`__version__` and `CHANGELOG`).
    - Update `CHANGELOG` with new entries grouped under the target version.
    - Use `semver-version-detector` / `update-dco-version-changelog` skills when applicable.
-4. **Review central documentation:**
-   - Update the documented version line in `src/MANUAL.md` (e.g., `**Versión documentada:** vX.Y.Z`) to match the release version.
-   - Review and update `src/MANUAL.md` to reflect any new or changed modules, API endpoints, generated JSON/CSV files, requirements, or DC/DCI report contents.
+4. **Review central documentation (versioned manuals):**
+   - For each release, create/update the corresponding `src/MANUAL_vX.Y.Z.md` file. Do **not** reuse the same `src/MANUAL.md` file across releases; the old manual is preserved as `src/MANUAL_vX.Y.Z.md` for the previous version.
+   - Start from the previous versioned manual (e.g. `src/MANUAL_v1.18.0.md` → `src/MANUAL_v1.19.0.md`), update the `**Versión documentada:**` line, and add/modify/remove sections for the changed modules, endpoints, generated JSON/CSV files, requirements, and DC/DCI report contents.
    - Remove or modify obsolete sections; keep the same module/endpoint/report structure used for existing systems.
+   - Update `AGENTS.md` when new conventions are discovered that should persist across sessions.
 5. **Artifact:**
    - Create or update a Markdown artifact in `src/files/artifacts/` named `vX.Y.Z-descriptive-slug.md`.
    - Use `# MISSION:` for implemented changes or `# PROPOSED PLAN:` for architectural plans.
@@ -67,6 +68,7 @@ This file captures important project conventions, design decisions, and workflow
 ## Configuration Files
 
 - `src/TEMPLATEconfig.json`: Tracked template. New file mappings and instance info examples go here.
+  - When a system needs per-instance configuration such as `ports_up`, include an `info` block with an empty list in the instance template (e.g. `"info": {"ports_up": []}`) so `config_tool.py --modify` can edit it immediately.
 - `src/config_encrypted.json`: Real per-environment configuration, gitignored. It is generated/updated from `TEMPLATEconfig.json`.
 - **Known issue:** `config_tool.py --update` does **not** propagate changed values for existing scalar keys or lists (it only adds/removes keys). Until fixed, update `config_encrypted.json` manually or delete and regenerate from the template.
 - **Interactive `--modify` prompts:** Preserve existing values when the user presses Enter. For example, `set_password()` accepts a `keep_current` flag so that an empty password input in `--modify` does not overwrite the stored `encrypted_password`.
@@ -93,12 +95,52 @@ This file captures important project conventions, design decisions, and workflow
 - `src/OS10/OS10createreportDCI.py` and `OS10createreportDC.py`: Generate DCI and DC HTML reports from CSVs.
 - `src/OS10/README.md`: Documents OS10 calls, reports, and naming conventions.
 
+## FW-SONICWALL Module Conventions
+
+### Port Status (`info.ports_up`)
+
+- **Valid interface identifiers:** `X<n>` (e.g. `X0`, `X22`), `U<n>` (e.g. `U0`), and `MGMT`.
+- **API names with labels:** the SonicOS interface names returned by the API include a parenthetical label (`X0(LAN)`, `U0(WAN)`, `MGMT(MGMT)`). `normalize_sonicwall_port_name()` strips the label, trims and uppercases the base name; the original name is preserved as `Display Name` for reporting.
+- **Strict validation:** `config_tool.py --modify` rejects arbitrary strings that do not match the valid identifier pattern.
+- **Shared helpers:** `normalize_sonicwall_port_name()` and `sonicwall_port_sort_key()` are centralized in `common/functions.py` and reused by `FW-SONICWALLprocessinfo.py` and `config_tool.py`.
+- **Generic port editor:** `config_tool.py` uses a `PORT_EDITORS` mapping so `OS10` and `FW-SONICWALL` share the same interactive `ports_up` editor; only the normalizer, sort key and accepted-format hints differ.
+
+### Audit Logs
+
+- **Time window:** filter audit-log entries to the last 7 days relative to the firewall's own `system_time` (read from `system-status.json` or `version.json`), not the local machine clock.
+- **Status semantics:** `Critical` if any recent entry has `Status != "Succeeded"`; `Warning` if there are recent successful entries (operator notice); `OK` if no recent entries; `n/a` if no audit data.
+
+### Sensitive-Data Redaction
+
+- The `reporting/status/system` endpoint returns `authentication_code` and `registration_code`.
+- These fields are popped from the response in `getinfo` before `dcocfg.save_json` is called, and also popped in `process_system_status` as defense in depth, so they are never written to disk or used downstream.
+
+### DC Summary (`systemSummary.csv`)
+
+- Row order: `Firewall Name`, `Serial Number` (from `version.json`), `Model`, `Firmware Version`, `System Time`, `Uptime`, `Primary WAN`, `Restart Required`, then status rows (`Ports`, `System Logs`, `Threat Logs`, `Audit Logs`, `Log Categories`).
+
+### DCI Report Tables
+
+- Tables are added only when their CSV is non-empty.
+- **Port Status:** rows colored by expected vs actual status (red = expected up / actual down; yellow = expected down / actual up; green = both up).
+- **System Logs:** rows colored by `Priority` (`Error` red, `Alert`/`Warning` yellow, `Information`/`Notice`/`Debug` green).
+- **Audit Logs:** rows colored by `Status` (`Succeeded` green, any other value red).
+
+### Files
+
+- `src/FW-SONICWALL/FW-SONICWALLgetinfo.py`: Collects data from SonicOS API endpoints.
+- `src/FW-SONICWALL/FW-SONICWALLprocessinfo.py`: Processes collected JSON into CSVs (`systemSummary.csv`, `port_status.csv`, `system_logs.csv`, `audit_logs.csv`, etc.).
+- `src/FW-SONICWALL/FW-SONICWALLcreatereportDC.py` and `FW-SONICWALLcreatereportDCI.py`: Generate DC and DCI HTML reports from CSVs.
+- `src/FW-SONICWALL/README.md`: Documents SonicOS calls, reports, naming conventions and redaction rules.
+
 ## General Code Conventions
 
 - Use existing libraries only (pandas, requests, etc.); check `src/` before adding dependencies.
 - Avoid introducing new comments unless requested or genuinely necessary.
 - Prefer compact code and existing patterns in `common/functions.py`, `common/DCOconfig.py`, and `common/DCOreport.py`.
 - Keep secrets and customer credentials out of tracked files.
+- Redact sensitive or unnecessary API fields before calling `dcocfg.save_json` so they are never persisted to disk (e.g. SonicWall `authentication_code` / `registration_code`).
+- When filtering logs or events by age, prefer the device's own `system_time` (from `system-status.json` or `version.json`) over `datetime.now()` to avoid mismatches caused by clock skew or stale samples.
 
 ## Useful Commands
 

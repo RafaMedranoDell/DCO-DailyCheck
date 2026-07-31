@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.18.0"
+__version__ = "1.19.0"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -78,6 +78,12 @@ CHANGELOG = [
     ("",       "CONFIG",   "Validate, normalize, sort and show accepted-format hints for OS10 ports_up"),
     ("",       "CONFIG",   "Preserve existing password in config_tool.py --modify when the password prompt is left empty"),
     ("",       "OS10",     "Reuse common normalize_os10_port_name and os10_port_sort_key in OS10processinfo"),
+    ("1.19.0", "FW-SONICWALL", "Initial SonicWall firewall module with getinfo, process, reportDC and reportDCI"),
+    ("",       "CONFIG",       "Generic config_tool.py --modify editor for OS10 and FW-SONICWALL ports_up"),
+    ("",       "FW-SONICWALL", "Redact authentication_code and registration_code before saving JSON"),
+    ("",       "FW-SONICWALL", "Filter audit logs to the last 7 days relative to device system_time"),
+    ("",       "DOCS",         "Introduce versioned manuals (MANUAL_vX.Y.Z.md) and update AGENTS.md"),
+    ("",       "DEPLOY",       "Add FW-SONICWALL to deploy-pack.py product list"),
 ]
 
 # Get the logger for this module
