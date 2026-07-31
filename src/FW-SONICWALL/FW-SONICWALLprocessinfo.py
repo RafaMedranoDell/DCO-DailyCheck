@@ -142,9 +142,34 @@ def process_system_logs(data, system, instance, dcocfg):
     }
     logs = logs.rename(columns=column_map)
 
-    # Reformat timestamps from SonicWall format to DCO datetime format
+    # Parse timestamps and keep only entries from the last 7 days relative to the
+    # firewall system_time. SonicWall timestamps may include fractional seconds.
     if "Time" in logs.columns:
-        logs = fn.df_reformat_dates(logs, ["Time"], "%m/%d/%Y %H:%M:%S")
+        time_parsed = pd.to_datetime(
+            logs["Time"], format="%m/%d/%Y %H:%M:%S.%f", errors="coerce"
+        )
+        time_parsed = time_parsed.fillna(
+            pd.to_datetime(logs["Time"], format="%m/%d/%Y %H:%M:%S", errors="coerce")
+        )
+        logs["_time_dt"] = time_parsed
+
+        reference_time = _parse_system_time(dcocfg, system, instance) or datetime.now()
+        logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=7))].copy()
+
+        dedup_cols = [
+            col for col in [
+                "Time", "ID", "Category", "Priority",
+                "Source Interface", "Destination Interface",
+                "Source IP", "Destination IP",
+                "Source Port", "Destination Port",
+                "Message",
+            ] if col in logs.columns
+        ]
+        if dedup_cols:
+            logs = logs.drop_duplicates(subset=dedup_cols, keep="first")
+
+        logs["Time"] = logs["_time_dt"].dt.strftime(fn.DCO_DATETIME_FMT)
+        logs = logs.drop(columns=["_time_dt"])
 
     # Ensure a consistent column order
     final_columns = [

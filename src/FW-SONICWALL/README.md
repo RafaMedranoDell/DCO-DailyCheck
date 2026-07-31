@@ -45,10 +45,14 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 
 ### 4. Log de sistema
 
-- **Llamada**: `GET /api/sonicos/reporting/log/view`
+- **Llamada principal**: `GET /api/sonicos/export/log/csv` (export equivalente al botón `Export` de `MONITOR > Logs > System Logs`).
+- **Fallback**: si el export no está disponible, se usa `GET /api/sonicos/reporting/log/view`.
 - **JSON generado**: `system_logs.json`
-- **Qué obtiene**: eventos recientes del firewall con campos como `time`, `id`, `category`, `priority`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `message`.
+- **Qué obtiene**: eventos del firewall con campos como `time`, `id`, `category`, `priority`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `message`, además de campos extra del CSV exportado (MAC, zonas, NAT, bytes, etc.).
 - **Para qué sirve**: visibilidad de eventos y, tras filtrar por categoría, generación del CSV `threat_logs.csv`.
+- **Notas**:
+  - `reporting/log/view` es una vista en tiempo real colapsada; por eso se prefiere el `export/log/csv`, que devuelve todas las filas visibles en la GUI.
+  - En `process` se filtran los eventos anteriores a los últimos 7 días respecto al `system_time` del firewall.
 
 ### 5. Categorías de log
 
@@ -93,7 +97,7 @@ El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instan
 Para cada cortafuegos se generan tablas detalladas, solo cuando hay contenido relevante:
 
 - **Port Status** (implementado): interfaces cuyo estado real no coincida con el esperado según `ports_up`. Se colorea en rojo la fila si una interfaz esperada arriba está abajo, y en amarillo si una interfaz esperada abajo está arriba.
-- **System Logs** (implementado): eventos recientes del sistema, coloreados por prioridad (`Error` rojo, `Alert`/`Warning` amarillo, `Information`/`Notice`/`Debug` verde).
+- **System Logs** (implementado): eventos del sistema exportados desde `MONITOR > Logs > System Logs` y filtrados a los últimos 7 días, coloreados por prioridad (`Error` rojo, `Alert`/`Warning` amarillo, `Information`/`Notice`/`Debug` verde).
 - **Threat Logs** (pendiente): eventos filtrados por categorías de amenaza.
 - **Audit Logs** (implementado): registros de auditoría de los últimos 7 días (relativos al `system_time` del firewall); filas en verde para `Succeeded` y rojo para cualquier otro estado. En `systemSummary.csv` se marca `Warning` si hay eventos recientes y `Critical` si alguno falló.
 - **Log Categories** (pendiente): categorías con contadores relevantes.

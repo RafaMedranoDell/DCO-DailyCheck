@@ -110,6 +110,15 @@ This file captures important project conventions, design decisions, and workflow
 - **Time window:** filter audit-log entries to the last 7 days relative to the firewall's own `system_time` (read from `system-status.json` or `version.json`), not the local machine clock.
 - **Status semantics:** `Critical` if any recent entry has `Status != "Succeeded"`; `Warning` if there are recent successful entries (operator notice); `OK` if no recent entries; `n/a` if no audit data.
 
+### System Logs
+
+- **Primary source:** `GET /api/sonicos/export/log/csv` is the GUI-equivalent export and returns all rows visible in `MONITOR > Logs > System Logs`. Parse the CSV and store the rows as `system_logs.json`.
+- **Fallback:** if `export/log/csv` is unavailable or returns an error, fall back to `GET /api/sonicos/reporting/log/view` (which returns a collapsed live view with one recent entry per active event id).
+- **Time window:** filter system-log entries to the last 7 days relative to the firewall's `system_time`, just like audit logs.
+- **Timestamps:** SonicWall system-log timestamps may include fractional seconds (`%m/%d/%Y %H:%M:%S.%f`); parse robustly and fall back to `%m/%d/%Y %H:%M:%S` when no fractional part is present.
+- **Deduplication:** when using the live view fallback, drop duplicates based on `time`, `id`, `category`, `priority`, source/destination IP/port and `message` before saving `system_logs.csv`. Exported CSV rows are treated as distinct events.
+- **Status semantics:** `Critical` if any log has `Priority == "Error"`; `Warning` if any log has `Priority` in (`"Alert"`, `"Warning"`); otherwise `OK`/`n/a` depending on data.
+
 ### Sensitive-Data Redaction
 
 - The `reporting/status/system` endpoint returns `authentication_code` and `registration_code`.
