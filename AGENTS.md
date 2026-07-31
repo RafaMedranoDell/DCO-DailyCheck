@@ -25,6 +25,7 @@ This file captures important project conventions, design decisions, and workflow
 - Preserve the language of the existing README (e.g. `src/OS10/README.md` is in Spanish).
 - Remove obsolete endpoints, file mappings, report tables or configuration fields.
 - Add notes for naming conventions, filters or special behavior when they exist (as done for OS10 port status).
+- Document the condition that produces each DC summary status value (`OK`, `Warning`, `Critical`, `n/a`) in the DC report section, so users can interpret the report without reading code.
 - README updates should be part of the same commit as the code changes, not a separate release.
 
 ## Release and Versioning Workflow
@@ -127,7 +128,7 @@ This file captures important project conventions, design decisions, and workflow
 
 ### DC Summary (`systemSummary.csv`)
 
-- Row order: `Firewall Name`, `Serial Number` (from `version.json`), `Model`, `Firmware Version`, `System Time`, `Uptime`, `Primary WAN`, `Restart Required`, then status rows (`Ports`, `System Logs`, `Threat Logs`, `Audit Logs`, `Log Categories`).
+- Row order: `Firewall Name`, `Serial Number` (from `version.json`), `Firmware Version`, `Uptime`, `Restart Required`, then status rows (`Ports`, `System Logs`, `Audit Logs`).
 
 ### DCI Report Tables
 

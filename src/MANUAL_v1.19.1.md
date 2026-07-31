@@ -80,7 +80,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 
 | Reporte | Tabla / Sección | Contenido | Condición |
 |---|---|---|---|
-| DC | **Switches** | Resumen por instancia: Unit State, Ports, Alarms, Events | Siempre que haya datos |
+| DC | **Switches** | Resumen por instancia:<br>- **Unit State**: `OK` si todas las unidades están `up`; `Critical` si alguna no lo está; `N/A` sin datos.<br>- **Ports**: `Critical` si un puerto esperado `Up` está `Down`; `Warning` si un puerto esperado `Down` está `Up`; `OK` si coinciden; `n/a` si no hay `ports_up` configurados; `N/A` sin datos de interfaces.<br>- **Alarms**: severidad más alta entre `Critical`, `Major`, `Minor`, `Warning` según el resumen de alarmas activas; `OK` si no hay alarmas; `N/A` sin datos.<br>- **Events**: severidad más alta entre `Critical`, `Major`, `Minor`, `Warning` de eventos de los últimos 7 días; `OK` si no hay eventos; `N/A` sin datos. | Siempre que haya datos |
 | DCI | **Power Supplies** | Estado de todas las fuentes de alimentación | Solo si alguna no está `up` |
 | DCI | **Fans** | Estado de todos los ventiladores | Solo si alguno no está `up` |
 | DCI | **Port Status** | Puertos con `Status` distinto a `Expected Status` | Solo cuando hay un mismatch |
@@ -103,7 +103,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 
 | Reporte | Tabla / Sección | Contenido | Condición |
 |---|---|---|---|
-| DC | **Firewalls** | Resumen por instancia: Serial Number, Model, Firmware, Uptime, Primary WAN, Ports, System Logs, Audit Logs | Siempre que haya datos |
+| DC | **Firewalls** | Resumen por instancia:<br>- **Firewall Name**: nombre del firewall.<br>- **Serial Number**: número de serie.<br>- **Firmware Version**: versión de SonicOS.<br>- **Uptime**: tiempo de actividad.<br>- **Restart Required**: `Yes` si `restart_required` es `true`; `No` en caso contrario.<br>- **Ports**: `Critical` si una interfaz esperada `Up` está `Down`; `Warning` si una interfaz esperada `Down` está `Up`; `OK` si coinciden; `n/a` sin datos.<br>- **System Logs**: `Critical` si hay algún log con `Priority == "Error"` en los últimos 3 días; `Warning` si hay `Alert`/`Warning`; `OK` si solo `Information`/`Notice`/`Debug`; `n/a` sin logs recientes.<br>- **Audit Logs**: `Critical` si alguna entrada reciente (últimos 7 días) tiene `Status != "Succeeded"`; `Warning` si hay entradas recientes y todas son `Succeeded`; `OK` si no hay entradas recientes; `n/a` sin datos. | Siempre que haya datos |
 | DCI | **Port Status** | Interfaces con `Status` distinto a `Expected Status` | Solo cuando hay un mismatch |
 | DCI | **System Logs** | Eventos del sistema exportados desde `MONITOR > Logs > System Logs`, filtrados a los últimos 3 días, ordenados de más reciente a más antiguo y mostrando solo las columnas `Time`, `ID`, `Category`, `Priority` y `Message`; coloreados por prioridad (`Error`, `Alert`, `Warning`, `Information`, etc.) | Si hay eventos |
 | DCI | **Audit Logs** | Cambios administrativos recientes (`Succeeded` u otros estados) | Si hay eventos en los últimos 7 días |

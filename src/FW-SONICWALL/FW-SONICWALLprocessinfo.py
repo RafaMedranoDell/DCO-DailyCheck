@@ -295,25 +295,19 @@ def proccess_info(dcocfg):
         restart_required = system_status_data.get("restart_required", False)
         restart_str = "Yes" if restart_required else "No"
 
-        # Use system_status as primary source, fall back to version for model/firmware/uptime
-        model = system_status_data.get("model") or version_data.get("model", "")
+        # Use system_status as primary source, fall back to version for firmware/uptime
         firmware = system_status_data.get("firmware_version") or version_data.get("firmware_version", "")
         uptime = system_status_data.get("up_time") or version_data.get("system_uptime", "")
 
         instance_summary = [
             ["Firewall Name", system_status_data.get("firewall_name", "")],
             ["Serial Number", version_data.get("serial_number", "")],
-            ["Model", model],
             ["Firmware Version", firmware],
-            ["System Time", system_status_data.get("system_time", "")],
             ["Uptime", uptime],
-            ["Primary WAN", system_status_data.get("primary_wan", "")],
             ["Restart Required", restart_str],
             ["Ports", ports_status],
             ["System Logs", system_logs_status],
-            ["Threat Logs", "n/a"],
             ["Audit Logs", audit_logs_status],
-            ["Log Categories", "n/a"],
         ]
 
         dcocfg.save_dataframe_to_csv(

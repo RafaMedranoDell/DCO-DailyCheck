@@ -74,23 +74,16 @@ Este módulo recoge información de estado y eventos de cortafuegos Dell SonicWa
 
 El report DC incluye una tabla llamada **Firewalls**. Cada columna es una instancia FW-SONICWALL y cada fila un aspecto del estado general. Los valores de estado (`OK`, `Warning`, `Critical`, `n/a`, `Yes`/`No`) se colorean automáticamente.
 
-| Fila | Significado |
-| --- | --- |
-| **Firewall Name** | Nombre del firewall. |
-| **Serial Number** | Número de serie del firewall. |
-| **Model** | Modelo del dispositivo. |
-| **Firmware Version** | Versión de SonicOS. |
-| **System Time** | Hora del sistema. |
-| **Uptime** | Tiempo de actividad. |
-| **Primary WAN** | Interfaz WAN primaria. |
-| **Restart Required** | Indica si se requiere reinicio (`Yes`/`No`). |
-| **Ports** | Estado de las interfaces configuradas en `ports_up`. |
-| **System Logs** | Severidad más alta de los logs del sistema. |
-| **Threat Logs** | Presencia de eventos clasificados como amenaza. |
-| **Audit Logs** | Severidad más alta de los logs de auditoría. |
-| **Log Categories** | Estado de las categorías de log. |
-
-> **Nota:** la fila de `Threat Logs` y `Log Categories` muestran `n/a` hasta que se implemente su procesamiento.
+| Fila | Significado | Valor / Condición |
+| --- | --- | --- |
+| **Firewall Name** | Nombre del firewall. | Siempre que haya datos. |
+| **Serial Number** | Número de serie del firewall. | Siempre que haya datos. |
+| **Firmware Version** | Versión de SonicOS. | Siempre que haya datos. |
+| **Uptime** | Tiempo de actividad. | Siempre que haya datos. |
+| **Restart Required** | Indica si se requiere reinicio. | `Yes` si `restart_required` es `true`; `No` en caso contrario. |
+| **Ports** | Estado de las interfaces configuradas en `ports_up`. | `Critical` si interfaz esperada `Up` está `Down`; `Warning` si esperada `Down` está `Up`; `OK` si coinciden; `n/a` sin datos. |
+| **System Logs** | Severidad más alta de los logs del sistema. | `Critical` si hay log `Error` en últimos 3 días; `Warning` si `Alert`/`Warning`; `OK` si solo `Information`/`Notice`/`Debug`; `n/a` sin logs. |
+| **Audit Logs** | Severidad más alta de los logs de auditoría. | `Critical` si alguna entrada reciente (7 días) falló; `Warning` si hay entradas exitosas recientes; `OK` si no hay entradas; `n/a` sin datos. |
 
 ## Report DCI (detalle por instancia)
 
