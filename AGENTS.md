@@ -114,7 +114,7 @@ This file captures important project conventions, design decisions, and workflow
 
 - **Primary source:** `GET /api/sonicos/export/log/csv` is the GUI-equivalent export and returns all rows visible in `MONITOR > Logs > System Logs`. Parse the CSV and store the rows as `system_logs.json`.
 - **Fallback:** if `export/log/csv` is unavailable or returns an error, fall back to `GET /api/sonicos/reporting/log/view` (which returns a collapsed live view with one recent entry per active event id).
-- **Time window:** filter system-log entries to the last 7 days relative to the firewall's `system_time`, just like audit logs.
+- **Time window:** filter system-log entries to the last 3 days relative to the firewall's `system_time` (audit logs keep 7 days).
 - **Timestamps:** SonicWall system-log timestamps may include fractional seconds (`%m/%d/%Y %H:%M:%S.%f`); parse robustly and fall back to `%m/%d/%Y %H:%M:%S` when no fractional part is present.
 - **Deduplication:** when using the live view fallback, drop duplicates based on `time`, `id`, `category`, `priority` and `message` before saving `system_logs.csv`. Exported CSV rows are treated as distinct events.
 - **Output columns:** `system_logs.csv` and the DCI `System Logs` table contain only `Time`, `ID`, `Category`, `Priority` and `Message`. The raw `system_logs.json` keeps all exported fields.

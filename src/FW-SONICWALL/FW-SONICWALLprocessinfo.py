@@ -142,7 +142,7 @@ def process_system_logs(data, system, instance, dcocfg):
     }
     logs = logs.rename(columns=column_map)
 
-    # Parse timestamps and keep only entries from the last 7 days relative to the
+    # Parse timestamps and keep only entries from the last 3 days relative to the
     # firewall system_time. SonicWall timestamps may include fractional seconds.
     if "Time" in logs.columns:
         time_parsed = pd.to_datetime(
@@ -154,7 +154,7 @@ def process_system_logs(data, system, instance, dcocfg):
         logs["_time_dt"] = time_parsed
 
         reference_time = _parse_system_time(dcocfg, system, instance) or datetime.now()
-        logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=7))].copy()
+        logs = logs[logs["_time_dt"] >= (reference_time - timedelta(days=3))].copy()
 
         dedup_cols = [
             col for col in ["Time", "ID", "Category", "Priority", "Message"]
@@ -162,6 +162,8 @@ def process_system_logs(data, system, instance, dcocfg):
         ]
         if dedup_cols:
             logs = logs.drop_duplicates(subset=dedup_cols, keep="first")
+
+        logs = logs.sort_values("_time_dt", ascending=False)
 
         logs["Time"] = logs["_time_dt"].dt.strftime(fn.DCO_DATETIME_FMT)
         logs = logs.drop(columns=["_time_dt"])

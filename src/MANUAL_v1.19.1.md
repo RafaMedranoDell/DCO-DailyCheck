@@ -27,7 +27,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 *   📦 **Elastic Cloud Storage (ECS)**: Capacidad total asignada y libre, estatus e integridad de todos los discos y de todos los nodos que componen el virtual data center.
 *   🖥️ **vSphere (VC) / ESX Standalone**: Operatividad de clústers/hosts de cómputo desglosada (conexión, VMs apagadas inusualmente, ocupación del datastore y alarmas críticas y de licencia mapeadas en vCenter).
 *   🌐 **Networking OS10**: Temperaturas, estatus funcional de cada boca frente a la expectativa, ventiladores, fuentes de poder y alarmas de switches físicos troncales.
-*   🧱 **SonicWall Firewalls (FW-SONICWALL)**: Modelo, firmware, serial, uptime, interfaz WAN primaria, estado de interfaces frente a `ports_up`, logs del sistema y auditoría de los últimos 7 días.
+*   🧱 **SonicWall Firewalls (FW-SONICWALL)**: Modelo, firmware, serial, uptime, interfaz WAN primaria, estado de interfaces frente a `ports_up`, logs del sistema de los últimos 3 días y auditoría de los últimos 7 días.
 *   ⚙️ **Server / iDRAC**: Chequeo nativo del hardware base: estatus del chasis, procesadores, RAM, log de controladora de vida útil (LifeCycle) y el FaultList a nivel de servidor plano.
 
 ---
@@ -96,7 +96,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 | `GET /api/sonicos/version` | `version.json` | `system_summary.csv` | Versión de firmware, modelo, número de serie y `system_time`. |
 | `GET /api/sonicos/reporting/status/system` | `system_status.json` | `system_summary.csv` | Nombre del firewall, uptime, WAN primaria, reinicio requerido. Los campos `authentication_code` y `registration_code` se redactan antes de guardar. |
 | `GET /api/sonicos/reporting/status/interfaces` | `interfaces_status.json` | `port_status.csv` | Estado operacional de las interfaces. |
-| `GET /api/sonicos/export/log/csv` (fallback: `reporting/log/view`) | `system_logs.json` | `system_logs.csv` | Eventos del sistema. Se obtiene el CSV equivalente al export de `MONITOR > Logs > System Logs` (`GET /api/sonicos/export/log/csv`); si falla, se usa `GET /api/sonicos/reporting/log/view` como fallback. Se filtran los últimos 7 días respecto al `system_time` del firewall. |
+| `GET /api/sonicos/export/log/csv` (fallback: `reporting/log/view`) | `system_logs.json` | `system_logs.csv` | Eventos del sistema. Se obtiene el CSV equivalente al export de `MONITOR > Logs > System Logs` (`GET /api/sonicos/export/log/csv`); si falla, se usa `GET /api/sonicos/reporting/log/view` como fallback. Se filtran los últimos 3 días respecto al `system_time` del firewall. |
 | `GET /api/sonicos/log/audit/view` | `audit_logs.json` | `audit_logs.csv` | Cambios administrativos; solo se procesan los del último 7 días respecto al `system_time` del firewall. |
 
 #### 3.2.2 Contenido de los reportes
@@ -105,7 +105,7 @@ La herramienta interactúa con diferentes tecnologías del datacenter. Aquí un 
 |---|---|---|---|
 | DC | **Firewalls** | Resumen por instancia: Serial Number, Model, Firmware, Uptime, Primary WAN, Ports, System Logs, Audit Logs | Siempre que haya datos |
 | DCI | **Port Status** | Interfaces con `Status` distinto a `Expected Status` | Solo cuando hay un mismatch |
-| DCI | **System Logs** | Eventos del sistema exportados desde `MONITOR > Logs > System Logs`, filtrados a los últimos 7 días y mostrando solo las columnas `Time`, `ID`, `Category`, `Priority` y `Message`; coloreados por prioridad (`Error`, `Alert`, `Warning`, `Information`, etc.) | Si hay eventos |
+| DCI | **System Logs** | Eventos del sistema exportados desde `MONITOR > Logs > System Logs`, filtrados a los últimos 3 días, ordenados de más reciente a más antiguo y mostrando solo las columnas `Time`, `ID`, `Category`, `Priority` y `Message`; coloreados por prioridad (`Error`, `Alert`, `Warning`, `Information`, etc.) | Si hay eventos |
 | DCI | **Audit Logs** | Cambios administrativos recientes (`Succeeded` u otros estados) | Si hay eventos en los últimos 7 días |
 
 ## 🛠️ 4. Guía de Administración: `config_tool.py`
