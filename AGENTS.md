@@ -41,10 +41,11 @@ This file captures important project conventions, design decisions, and workflow
    - Version lives in `src/DCO-DailyCheck.py` (`__version__` and `CHANGELOG`).
    - Update `CHANGELOG` with new entries grouped under the target version.
    - Use `semver-version-detector` / `update-dco-version-changelog` skills when applicable.
-4. **Review central documentation:**
-   - Update the documented version line in `src/MANUAL.md` (e.g., `**Versión documentada:** vX.Y.Z`) to match the release version.
-   - Review and update `src/MANUAL.md` to reflect any new or changed modules, API endpoints, generated JSON/CSV files, requirements, or DC/DCI report contents.
+4. **Review central documentation (versioned manuals):**
+   - For each release, create/update the corresponding `src/MANUAL_vX.Y.Z.md` file. Do **not** reuse the same `src/MANUAL.md` file across releases; the old manual is preserved as `src/MANUAL_vX.Y.Z.md` for the previous version.
+   - Start from the previous versioned manual (e.g. `src/MANUAL_v1.18.0.md` → `src/MANUAL_v1.19.0.md`), update the `**Versión documentada:**` line, and add/modify/remove sections for the changed modules, endpoints, generated JSON/CSV files, requirements, and DC/DCI report contents.
    - Remove or modify obsolete sections; keep the same module/endpoint/report structure used for existing systems.
+   - Update `AGENTS.md` when new conventions are discovered that should persist across sessions.
 5. **Artifact:**
    - Create or update a Markdown artifact in `src/files/artifacts/` named `vX.Y.Z-descriptive-slug.md`.
    - Use `# MISSION:` for implemented changes or `# PROPOSED PLAN:` for architectural plans.
