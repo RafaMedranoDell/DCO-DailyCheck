@@ -45,14 +45,18 @@ This skill MUST fully respect the project's strict rules:
    - The artifact will be saved in `src/files/artifacts/vX.Y.Z-descriptive-name.md` following the exact style of existing artifacts (MISSION/PROPOSED PLAN, reasoning, design decisions, impact, verification, etc.).
 
 7. **Review & Waiting Point**
+   - Activate Skill `code-review` to perform a structured pre-merge review of the changed files.
+   - Present the Code Review Report (Blockers / Warnings / Suggestions) to the user.
+   - If any Blockers are reported, stop and ask the user to fix them before continuing.
    - Present a clear summary including:
      - Current branch
      - New version applied in DCO-DailyCheck.py
      - Full path of the generated artifact
      - Test/lint results
+     - Code Review Report summary
      - Key changes summary
    - Explicitly state:
-     > All changes have been prepared. Artifact created. Version updated.  
+     > All changes have been prepared. Artifact created. Version updated. Code review completed.  
      > I am now waiting for your explicit confirmation to proceed with commit, push, merge to main and tag creation.
 
 8. **Only on Explicit User Confirmation** (e.g. "yes, commit", "proceed with commit", "merge now")

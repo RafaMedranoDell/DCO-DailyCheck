@@ -10,7 +10,7 @@ from getpass import getpass
 import common.functions as fn
 
 # Script version and changelog
-__version__ = "1.19.1"
+__version__ = "1.19.2"
 
 CHANGELOG = [
     ("1.0",  "SCRIPT",  "Initial baseline version"),
@@ -93,6 +93,9 @@ CHANGELOG = [
     ("",       "FW-SONICWALL", "Reduce DC summary to Firewall Name, Serial Number, Firmware Version, Uptime, Restart Required, Ports, System Logs and Audit Logs"),
     ("",       "DOCS",         "Update FW-SONICWALL README, MANUAL_v1.19.1 and AGENTS.md with system-log conventions and reduced DC summary"),
     ("",       "DOCS",         "Document DC summary field conditions for OS10 and FW-SONICWALL in MANUAL_v1.19.1.md and module READMEs"),
+    ("1.19.2", "PROCESS",      "Add code-review skill for structured pre-merge quality and release-readiness checks"),
+    ("",       "PROCESS",      "Integrate code-review into git-commit-merge-tag-semver before final confirmation"),
+    ("",       "DOCS",         "Document code-review conventions in AGENTS.md"),
 ]
 
 # Get the logger for this module

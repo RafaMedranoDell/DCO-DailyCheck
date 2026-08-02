@@ -13,9 +13,10 @@ This file captures important project conventions, design decisions, and workflow
 
 ## Repository Skills and Conventions
 
-- Repository skills live under `.agents/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`, `update-module-readme`). Prefer using them when they match the task.
+- Repository skills live under `.agents/skills/` (e.g. `git-commit-merge-tag-semver`, `create-change-artifact`, `semver-version-detector`, `git-nuevo-branch-automatico`, `update-module-readme`, `code-review`). Prefer using them when they match the task.
 - All git commit messages, tag messages, and artifact contents should be in English.
 - Do **not** include AI attribution in commit messages.
+- Before any final commit/merge, run the `code-review` skill to surface blockers, warnings and suggestions on the changed code.
 
 ## Module README Maintenance
 
@@ -59,6 +60,15 @@ This file captures important project conventions, design decisions, and workflow
    - Push `main`.
    - Create an annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`.
    - Push tags: `git push origin --tags`.
+
+## Code Review
+
+- The `code-review` skill runs before the final commit/merge and produces a structured report with three categories:
+  - **Blockers**: objective issues that must be fixed before commit/merge (e.g. `py_compile` failure, `config_encrypted.json` staged, missing module README update, secrets in diff).
+  - **Warnings**: issues that should be fixed but can be explicitly waived by the user (e.g. `AGENTS.md` not updated for a new convention, duplicated helper logic).
+  - **Suggestions**: optional improvements such as avoiding redundant API calls, using device-relative time, or removing unnecessary comments.
+- Keep findings actionable and cite the file/line when possible.
+- Only Blockers prevent a commit/merge; Warnings and Suggestions require explicit user confirmation to waive.
 
 ## Verification (General)
 
