@@ -119,7 +119,7 @@ These are the steps to follow to obtain a reduced version of WinPython, but with
             New config saved in config_encrypted.json
             ```
             - Each time the config tool modifies the configuration file a backup will be saved in the "cfgbck" subdirectory.
-            - First time we add a instance to a configuration file, the script will create key file (secret.key) to encrypt the passwords. Do not delete that file!
+            - First time we add a instance to a configuration file, the script will create key file (secret.key) to encrypt the passwords. Do not delete that file! It is generated locally per deployment and must not be shared or committed to version control.
    - b) For exising deployments
       - Use config-tool.py to compare (and update if needed) the configuration with the template.
          - Comparision

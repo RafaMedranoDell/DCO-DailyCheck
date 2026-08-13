@@ -11,6 +11,6 @@ __pycache__
 config_encrypted.json.*
 commit.txt
 .devin/
-.agents/*
-!.agents/skills/
-!.agents/skills/**
+.agents/
+AGENTS.md
+**/secret.key
